@@ -12,11 +12,10 @@ import urllib.error
 import urllib.request
 from typing import Any, Dict
 
-from automation.security import generate_hmac_headers
+from automation.security import generate_hmac_headers, get_automation_hmac_secret
 
 DEFAULT_ERPNEXT_URL = os.environ.get("ACOM_ERPNEXT_URL", "http://127.0.0.1:8080")
 DEFAULT_HOST_HEADER = os.environ.get("ACOM_SITE_HOST", "acom.localhost")
-DEFAULT_SECRET = os.environ.get("ACOM_AUTOMATION_HMAC_SECRET", "acom-m2m-automation-secret-local-phase7-2026")
 
 
 class AutomationRunner:
@@ -26,11 +25,13 @@ class AutomationRunner:
         self,
         base_url: str = DEFAULT_ERPNEXT_URL,
         site_host: str = DEFAULT_HOST_HEADER,
-        hmac_secret: str = DEFAULT_SECRET,
+        hmac_secret: str | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.site_host = site_host
-        self.hmac_secret = hmac_secret
+        self.hmac_secret = (hmac_secret if hmac_secret is not None else get_automation_hmac_secret()).strip()
+        if not self.hmac_secret:
+            raise RuntimeError("ACOM_AUTOMATION_HMAC_SECRET is not configured (fail-closed).")
 
     def _call_m2m_endpoint(self, endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         """Make an HMAC-signed POST request to an ERPNext endpoint."""

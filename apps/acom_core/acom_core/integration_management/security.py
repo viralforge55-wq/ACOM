@@ -14,6 +14,7 @@ import hashlib
 import hmac
 import os
 import time
+from datetime import datetime, timezone
 from functools import wraps
 from typing import Any, Callable
 
@@ -21,24 +22,66 @@ import frappe
 from acom_core.api.errors import AcomApiError
 
 DEFAULT_MAX_SKEW_SECONDS = 300
-DEFAULT_LOCAL_HMAC_SECRET = "acom-m2m-automation-secret-local-phase7-2026"
+
+
+def _parse_expiry_epoch(raw_expiry: Any) -> int | None:
+    if raw_expiry is None:
+        return None
+    cleaned = str(raw_expiry).strip()
+    if not cleaned:
+        return None
+    if cleaned.isdigit():
+        return int(cleaned)
+    try:
+        dt = datetime.fromisoformat(cleaned.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return int(dt.timestamp())
+    except ValueError:
+        # Fail closed on malformed expiry values.
+        return 0
 
 
 def get_automation_hmac_secret() -> str:
-    """Resolve the M2M automation HMAC secret from site config or env."""
+    """Resolve the active M2M automation HMAC secret from site config or env (fail-closed)."""
     secret = None
     if hasattr(frappe, "conf") and frappe.conf:
         secret = frappe.conf.get("acom_automation_hmac_secret")
     if not secret:
         secret = os.environ.get("ACOM_AUTOMATION_HMAC_SECRET")
-    if not secret:
-        # In test mode or local dev fallback to deterministic secret
-        secret = DEFAULT_LOCAL_HMAC_SECRET
-    return secret
+    cleaned = (secret or "").strip()
+    if not cleaned:
+        raise RuntimeError(
+            "ACOM automation HMAC secret is not configured. Refusing request (fail-closed)."
+        )
+    return cleaned
+
+
+def get_previous_automation_hmac_secret(*, now_ts: int | None = None) -> str | None:
+    """Resolve optional previous M2M secret during zero-downtime key rotation."""
+    prev = None
+    raw_exp = None
+    if hasattr(frappe, "conf") and frappe.conf:
+        prev = frappe.conf.get("acom_automation_hmac_secret_previous")
+        raw_exp = frappe.conf.get("acom_automation_hmac_secret_previous_expires_at")
+    if not prev:
+        prev = os.environ.get("ACOM_AUTOMATION_HMAC_SECRET_PREVIOUS")
+    if raw_exp is None:
+        raw_exp = os.environ.get("ACOM_AUTOMATION_HMAC_SECRET_PREVIOUS_EXPIRES_AT")
+    cleaned = (prev or "").strip()
+    if not cleaned:
+        return None
+    exp_epoch = _parse_expiry_epoch(raw_exp)
+    current_ts = int(time.time()) if now_ts is None else int(now_ts)
+    if exp_epoch is not None and current_ts > exp_epoch:
+        return None
+    return cleaned
 
 
 def compute_hmac_signature(raw_body: bytes, secret: str, timestamp: str | int) -> str:
     """Compute HMAC-SHA256 signature matching API_CONTRACTS.md §5."""
+    if not secret:
+        raise RuntimeError("HMAC secret must not be empty.")
     key = secret.encode("utf-8")
     message = f"{timestamp}.".encode("utf-8") + raw_body
     return hmac.new(key, message, hashlib.sha256).hexdigest()
@@ -50,10 +93,12 @@ def verify_m2m_signature(
     signature: str | None,
     timestamp: str | None,
     secret: str | None = None,
+    previous_secret: str | None = None,
+    previous_secret_expires_at: str | int | None = None,
     max_skew_seconds: int = DEFAULT_MAX_SKEW_SECONDS,
     now_ts: int | None = None,
 ) -> tuple[bool, str | None]:
-    """Verify HMAC signature and timestamp freshness.
+    """Verify HMAC signature and timestamp freshness (supports rotation grace window).
 
     Returns:
         (True, None) on successful verification.
@@ -74,13 +119,30 @@ def verify_m2m_signature(
     if abs(current_ts - ts_int) > max_skew_seconds:
         return False, "EXPIRED_TIMESTAMP"
 
-    effective_secret = secret or get_automation_hmac_secret()
+    effective_secret = (secret if secret is not None else get_automation_hmac_secret()).strip()
+    if not effective_secret:
+        raise RuntimeError("ACOM automation HMAC secret is not configured.")
     expected_sig = compute_hmac_signature(raw_body, effective_secret, clean_ts)
 
-    if not hmac.compare_digest(clean_sig.lower(), expected_sig.lower()):
-        return False, "INVALID_SIGNATURE"
+    if hmac.compare_digest(clean_sig.lower(), expected_sig.lower()):
+        return True, None
 
-    return True, None
+    if previous_secret is not None:
+        exp_epoch = _parse_expiry_epoch(previous_secret_expires_at)
+        active_prev = (
+            previous_secret.strip()
+            if previous_secret.strip() and (exp_epoch is None or current_ts <= exp_epoch)
+            else None
+        )
+    else:
+        active_prev = get_previous_automation_hmac_secret(now_ts=current_ts)
+
+    if active_prev:
+        expected_prev = compute_hmac_signature(raw_body, active_prev, clean_ts)
+        if hmac.compare_digest(clean_sig.lower(), expected_prev.lower()):
+            return True, None
+
+    return False, "INVALID_SIGNATURE"
 
 
 def require_m2m_hmac(fn: Callable) -> Callable:
@@ -129,5 +191,11 @@ def require_m2m_hmac(fn: Callable) -> Callable:
             return fn(*args, **kwargs)
         except AcomApiError as exc:
             return exc.to_response()
+        except RuntimeError:
+            return AcomApiError(
+                "SERVER_MISCONFIGURED",
+                "M2M authentication is not configured.",
+                status_code=500,
+            ).to_response()
 
     return wrapper
