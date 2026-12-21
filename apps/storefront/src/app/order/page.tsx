@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { DROPSHIP_LAUNCH_CATALOG } from "@/lib/dropship_catalog";
 
 type OrderResult = {
@@ -24,6 +24,13 @@ export default function OrderPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<OrderResult | null>(null);
+
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("product");
+    if (slug && DROPSHIP_LAUNCH_CATALOG.some((p) => p.slug === slug)) {
+      setSelectedSlug(slug);
+    }
+  }, []);
 
   const activeProduct = DROPSHIP_LAUNCH_CATALOG.find((p) => p.slug === selectedSlug) ?? DROPSHIP_LAUNCH_CATALOG[0];
   const totalInr = (activeProduct?.priceInr ?? 0) * quantity;
