@@ -179,7 +179,7 @@ export default function OrderPage() {
               </p>
             )}
 
-            <div className="space-y-2">
+            <div className="space-y-3">
               <label className="block text-sm font-semibold">Select Product</label>
               <select
                 value={selectedSlug}
@@ -192,7 +192,43 @@ export default function OrderPage() {
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-ink/60">{activeProduct?.shortDesc}</p>
+              {activeProduct && (
+                <div className="flex items-start gap-4 rounded-lg border border-line p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={activeProduct.imageUrl}
+                    alt={activeProduct.title}
+                    className="h-24 w-24 shrink-0 rounded-md border border-line bg-white object-contain p-1"
+                  />
+                  <div className="space-y-1 text-sm">
+                    <div className="text-xs font-medium uppercase tracking-wide text-accent">
+                      {activeProduct.category}
+                    </div>
+                    <div className="font-semibold text-ink">{activeProduct.title}</div>
+                    <p className="text-xs text-ink/70">{activeProduct.shortDesc}</p>
+                  </div>
+                </div>
+              )}
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {DROPSHIP_LAUNCH_CATALOG.map((p) => (
+                  <button
+                    key={p.slug}
+                    type="button"
+                    onClick={() => setSelectedSlug(p.slug)}
+                    className={`shrink-0 rounded-md border p-1 transition ${
+                      p.slug === selectedSlug ? "border-accent ring-2 ring-accent/30" : "border-line"
+                    }`}
+                    title={p.title}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.imageUrl}
+                      alt={p.title}
+                      className="h-12 w-12 rounded object-contain bg-white"
+                    />
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
