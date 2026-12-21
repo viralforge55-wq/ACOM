@@ -69,39 +69,43 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <ProductImageGallery
-            title={product.title}
-            mainImage={product.image_url}
-            images={product.images}
-            marketplace={isAffiliate ? product.marketplace : "ACOM"}
-            salesType={product.sales_type}
-          />
+          <div className="rounded-3xl border border-line bg-surface p-4 shadow-sm">
+            <ProductImageGallery
+              title={product.title}
+              mainImage={product.image_url}
+              images={product.images}
+              marketplace={isAffiliate ? product.marketplace : "ACOM"}
+              salesType={product.sales_type}
+            />
+          </div>
         </div>
 
         <div className="space-y-6 lg:col-span-7">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {isAffiliate ? (
-                <span className="rounded border border-line bg-surface px-2.5 py-0.5 font-medium text-ink">
-                  {product.marketplace}
+                <span className="rounded-full bg-accent/10 px-3 py-1 font-semibold text-accent">
+                  {product.marketplace} Verified Deal
                 </span>
               ) : (
-                <span className="rounded border border-line bg-surface px-2.5 py-0.5 font-medium text-ink">
+                <span className="rounded-full bg-accent/10 px-3 py-1 font-semibold text-accent">
                   ACOM Direct
                 </span>
               )}
-              <span className="text-muted">{product.category.name}</span>
+              <span className="rounded-full border border-line bg-surface px-3 py-1 text-muted">
+                {product.category.name}
+              </span>
               {isAffiliate ? (
                 <span className="font-mono text-[11px] text-muted">SKU: {product.product_sku}</span>
               ) : null}
             </div>
 
-            <h1 className="font-serif text-3xl font-medium tracking-tight text-ink">
+            <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
               {product.title}
             </h1>
           </div>
 
-          <div className="rounded-lg border border-line bg-surface p-5 space-y-4">
+          <div className="space-y-4 rounded-3xl border border-line bg-surface p-6 shadow-sm">
             {isAffiliate ? (
               product.display_price ? (
                 <div>

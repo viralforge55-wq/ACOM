@@ -56,64 +56,68 @@ export function TrendingShowcase({ products }: TrendingShowcaseProps) {
         {filtered.map((p) => (
           <article
             key={p.slug}
-            className="group flex flex-col justify-between overflow-hidden rounded-2xl bg-surface transition-shadow duration-300 hover:shadow-md"
+            className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface p-3 shadow-sm transition-all duration-300 hover:border-ink/30 hover:shadow-md"
           >
             <div>
-              <div className="relative overflow-hidden rounded-2xl bg-pedestal p-6">
-                <span className="absolute left-4 top-4 rounded-full bg-surface/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-accent">
-                  COD Available
+              <div className="relative overflow-hidden rounded-xl bg-white p-4">
+                <span className="absolute left-3 top-3 z-10 rounded-full bg-pedestal px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-accent">
+                  COD · Free Ship
                 </span>
 
-                {p.videoUrl ? (
-                  <a
-                    href={p.videoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-ink/85 px-2.5 py-1 text-[10px] font-medium text-white hover:bg-ink"
-                  >
-                    ▶ Watch Demo
-                  </a>
-                ) : (
-                  <a
-                    href={`https://wa.me/${waNum}?text=${encodeURIComponent(`Hi ACOM! Please share the real demo video for: ${p.title}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-surface/90 px-2.5 py-1 text-[10px] font-medium text-ink transition hover:bg-accent hover:text-white"
-                  >
-                    ▶ Request Video
-                  </a>
-                )}
+                <a
+                  href={
+                    p.videoUrl ||
+                    `https://wa.me/${waNum}?text=${encodeURIComponent(`Hi ACOM! Please share the real demo video for: ${p.title}`)}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-ink/85 px-2.5 py-1 text-[10px] font-medium text-white transition hover:bg-accent"
+                >
+                  {p.videoUrl ? "▶ Demo" : "▶ Video"}
+                </a>
 
-                <div className="flex aspect-square items-center justify-center">
+                <Link href={`/shop/${p.slug}`} className="flex aspect-square items-center justify-center pt-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={p.imageUrl}
                     alt={p.title}
-                    className="h-full w-full rounded-xl object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                    className="h-full w-full rounded-lg object-contain transition-transform duration-300 group-hover:scale-105"
                   />
-                </div>
+                </Link>
               </div>
 
               <div className="space-y-1.5 px-2 pt-4">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-muted">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
                   {p.category} · {p.subtitle}
                 </p>
-                <h3 className="font-serif text-lg font-medium leading-snug text-ink">{p.title}</h3>
+                <h3 className="font-serif text-lg font-medium leading-snug text-ink">
+                  <Link href={`/shop/${p.slug}`} className="hover:text-accent">
+                    {p.title}
+                  </Link>
+                </h3>
                 <p className="text-xs leading-relaxed text-muted">{p.shortDesc}</p>
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-between px-2 pb-2 pt-3">
+            <div className="mt-5 flex items-center justify-between gap-2 border-t border-line px-2 pb-1 pt-3.5">
               <div>
                 <p className="text-xl font-semibold tabular-nums text-ink">₹{p.priceInr}</p>
-                <p className="text-[11px] text-muted">Free shipping included</p>
+                <p className="text-[11px] text-muted">Free delivery</p>
               </div>
-              <Link
-                href={`/order?product=${encodeURIComponent(p.slug)}`}
-                className="rounded-full bg-accent px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-accent-hover"
-              >
-                Order Now
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/shop/${p.slug}`}
+                  className="rounded-full border border-line px-3.5 py-2 text-xs font-medium text-ink transition hover:border-ink/40"
+                >
+                  Details
+                </Link>
+                <Link
+                  href={`/order?product=${encodeURIComponent(p.slug)}`}
+                  className="rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white transition hover:bg-accent-hover"
+                >
+                  Order
+                </Link>
+              </div>
             </div>
           </article>
         ))}

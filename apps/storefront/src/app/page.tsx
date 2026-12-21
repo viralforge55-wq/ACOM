@@ -131,27 +131,30 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
 
           <div className="grid grid-cols-2 gap-4 lg:col-span-6">
-            <div className="col-span-2 flex aspect-[16/9] items-center justify-center rounded-2xl bg-surface p-6">
+            <Link
+              href={`/shop/${heroProducts[2].slug}`}
+              className="col-span-2 flex aspect-[16/9] items-center justify-center rounded-2xl border border-line bg-white p-6 shadow-sm transition hover:shadow-md"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={heroProducts[2].imageUrl}
                 alt={heroProducts[2].title}
-                className="h-full w-full object-contain mix-blend-multiply"
+                className="h-full w-full object-contain"
               />
-            </div>
+            </Link>
             {heroProducts.slice(0, 2).map((p) => (
               <Link
                 key={p.slug}
-                href={`/order?product=${encodeURIComponent(p.slug)}`}
-                className="group flex flex-col items-center rounded-2xl bg-surface p-4 text-center transition hover:shadow-sm"
+                href={`/shop/${p.slug}`}
+                className="group flex flex-col items-center rounded-2xl border border-line bg-white p-4 text-center shadow-sm transition hover:shadow-md"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={p.imageUrl}
                   alt={p.title}
-                  className="h-28 w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                  className="h-28 w-full object-contain transition-transform duration-300 group-hover:scale-105"
                 />
-                <span className="mt-2 text-[11px] font-medium text-ink">₹{p.priceInr}</span>
+                <span className="mt-2 text-[11px] font-semibold text-ink">₹{p.priceInr}</span>
               </Link>
             ))}
           </div>
