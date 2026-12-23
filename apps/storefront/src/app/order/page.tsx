@@ -4,9 +4,11 @@ import Script from "next/script";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Lock, Plus, Trash2 } from "lucide-react";
+import { useAuth } from "@/components/AuthContext";
 import { useCart } from "@/components/CartContext";
 import { ThermalReceipt } from "@/components/ThermalReceipt";
 import { DROPSHIP_LAUNCH_CATALOG } from "@/lib/dropship_catalog";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 type OrderResult = {
   orderId: string;
@@ -24,11 +26,19 @@ declare global {
 }
 
 export default function OrderPage() {
+  const { user } = useAuth();
   const { items, hydrated, addItem, setItemQty, removeItem, clearCart } = useCart();
   const [paymentMethod, setPaymentMethod] = useState<"COD" | "PREPAID_RAZORPAY">("COD");
+  const [emailInput, setEmailInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<OrderResult | null>(null);
+
+  useEffect(() => {
+    if (user?.email && !emailInput) {
+      setEmailInput(user.email);
+    }
+  }, [user?.email, emailInput]);
 
   // If navigated via `/order?product=<slug>`, ADD to existing bag (never overwrite!)
   useEffect(() => {
@@ -101,9 +111,18 @@ export default function OrderPage() {
     };
 
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const supabase = getSupabaseBrowserClient();
+      if (supabase) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (sessionData.session?.access_token) {
+          headers.Authorization = `Bearer ${sessionData.session.access_token}`;
+        }
+      }
+
       const resp = await fetch("/api/dropship/order", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(customerPayload),
       });
       const json = await resp.json();
@@ -127,7 +146,7 @@ export default function OrderPage() {
 
       const rzp = json.data.razorpay;
       if (!window.Razorpay || !rzp) {
-        setError("Razorpay checkout is loading. Please try again or pick Cash on Delivery.");
+        setError("Online checkout is loading. Please try again or pick Cash on Delivery.");
         return;
       }
 
@@ -239,12 +258,22 @@ export default function OrderPage() {
                 Confirm on WhatsApp →
               </a>
             )}
-            <Link
-              href="/#catalog"
-              className="inline-block text-xs font-medium text-zinc-400 underline underline-offset-4 hover:text-amber-300"
-            >
-              Continue shopping
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-5">
+              {user && (
+                <Link
+                  href="/account"
+                  className="inline-block text-xs font-semibold text-amber-400 underline underline-offset-4 hover:text-amber-300"
+                >
+                  View in My Account →
+                </Link>
+              )}
+              <Link
+                href="/#catalog"
+                className="inline-block text-xs font-medium text-zinc-400 underline underline-offset-4 hover:text-amber-300"
+              >
+                Continue shopping
+              </Link>
+            </div>
           </section>
         ) : bagLines.length === 0 ? (
           <section className="rounded-3xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-12 text-center ring-1 ring-white/[0.04]">
@@ -284,7 +313,14 @@ export default function OrderPage() {
                     <input name="customerName" required placeholder="Full Name" className={lineInput} />
                     <input name="phone" required placeholder="10-digit Mobile (WhatsApp)" className={lineInput} />
                   </div>
-                  <input name="email" type="email" placeholder="Email Address (optional)" className={lineInput} />
+                  <input
+                    name="email"
+                    type="email"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    placeholder="Email Address (optional)"
+                    className={lineInput}
+                  />
                 </div>
 
                 <div className="space-y-4 pt-2">
@@ -352,7 +388,7 @@ export default function OrderPage() {
                         {paymentMethod === "PREPAID_RAZORPAY" && <span className="h-2 w-2 rounded-full bg-amber-400" />}
                       </span>
                       <div>
-                        <p className="text-sm font-medium text-[#F8F9FA]">UPI / Card (Razorpay)</p>
+                        <p className="text-sm font-medium text-[#F8F9FA]">UPI / Card (Online)</p>
                         <p className="text-xs text-zinc-400">Instant online confirmation</p>
                       </div>
                     </div>
@@ -378,6 +414,21 @@ export default function OrderPage() {
                 <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
                   <Lock className="h-3 w-3 text-amber-400" />
                   Zero hidden fees · Secure checkout · No account needed
+                </p>
+                <p className="text-center text-[11px] leading-relaxed text-zinc-500">
+                  By placing this order, you agree to our{" "}
+                  <Link href="/terms" className="text-amber-400 underline underline-offset-2 hover:text-amber-300">
+                    Terms
+                  </Link>
+                  ,{" "}
+                  <Link href="/shipping-policy" className="text-amber-400 underline underline-offset-2 hover:text-amber-300">
+                    Shipping
+                  </Link>
+                  , and{" "}
+                  <Link href="/return-policy" className="text-amber-400 underline underline-offset-2 hover:text-amber-300">
+                    24-Hr Video-Proof Return Policy
+                  </Link>
+                  .
                 </p>
               </div>
             </form>

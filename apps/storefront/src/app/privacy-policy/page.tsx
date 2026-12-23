@@ -22,12 +22,15 @@ export default function PrivacyPolicyPage() {
         </p>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold text-[#F8F9FA]">Direct COD / Prepaid Orders</h2>
+          <h2 className="text-lg font-semibold text-[#F8F9FA]">Direct Orders &amp; Account History</h2>
           <p>
             When you place a direct order, we collect only your name, delivery address, mobile
             number (for delivery &amp; WhatsApp confirmation), and optional email address solely to
-            fulfill and support your shipment. We never sell or rent customer details to third
-            parties, and we never store card numbers, CVV, or UPI PINs.
+            fulfill and support your shipment. Orders are logged for fulfillment coordination
+            (including Google Sheets and WhatsApp updates) and, when signed in, stored securely in
+            your Supabase account protected by Row Level Security so only you can view your order
+            history. We never sell or rent customer details to third parties, and we never store
+            card numbers, CVV, or UPI PINs.
           </p>
         </section>
 

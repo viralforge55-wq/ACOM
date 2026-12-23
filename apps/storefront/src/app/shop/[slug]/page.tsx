@@ -38,7 +38,7 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
   const guarantees = [
     { title: "Secure Checkout", sub: "Options at checkout", icon: ShieldCheck },
     { title: "Tracked Shipping", sub: "Flat ₹60 per order", icon: Truck },
-    { title: "48-Hr Claim", sub: "With unboxing clip", icon: RefreshCw },
+    { title: "24-Hr Claim", sub: "Unboxing video proof", icon: RefreshCw },
     { title: "Quality Checked", sub: "Before dispatch", icon: CheckCircle2 },
   ];
 

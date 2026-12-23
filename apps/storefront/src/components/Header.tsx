@@ -47,9 +47,6 @@ export function Header() {
           <Link href="/about" className={linkCls(pathname === "/about")}>
             About
           </Link>
-          <Link href="/terms" className={linkCls(pathname === "/terms")}>
-            Policies
-          </Link>
         </nav>
 
         <div className="flex items-center gap-2.5">

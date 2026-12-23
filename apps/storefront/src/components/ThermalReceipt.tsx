@@ -153,7 +153,7 @@ export function ThermalReceipt({
           <p className="mt-2 text-[9.5px] text-[#5E5A52]">
             {paymentMethod === "COD"
               ? "* Pay exact total when parcel is delivered."
-              : "* Paid online securely via Razorpay."}
+              : "* Paid online securely."}
           </p>
 
           {/* Subtle Receipt Barcode */}

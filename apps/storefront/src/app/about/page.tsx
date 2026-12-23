@@ -3,13 +3,13 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About ACOM",
-  description: "How ACOM curates practical everyday gadgets with transparent pricing and COD.",
+  description:
+    "How ACOM curates practical everyday gadgets as an online-only utility store with transparent flat ₹60 shipping and strict quality checks.",
 };
 
 export default function AboutPage() {
-  const waNum = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919494026218").replace(/\D/g, "");
   return (
-    <article className="mx-auto max-w-4xl space-y-10">
+    <article className="mx-auto max-w-4xl space-y-8 pb-8">
       <header className="space-y-3 rounded-3xl bg-gradient-to-br from-[#181C24] via-[#12151B] to-[#0D1015] p-8 shadow-[0_22px_50px_rgba(0,0,0,0.48)] ring-1 ring-white/[0.04] sm:p-10">
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">
           About ACOM
@@ -18,9 +18,9 @@ export default function AboutPage() {
           Honest gadgets. Fair prices. Real support.
         </h1>
         <p className="max-w-xl text-sm leading-relaxed text-zinc-300">
-          ACOM is an India-first smart utility store built in Hyderabad. We curate practical home,
+          ACOM is an India-first, 100% online smart utility store. We curate practical home,
           wellness, pet care, car, and travel gadgets that solve daily problems — without inflated
-          showroom markups.
+          showroom markups or offline overhead.
         </p>
       </header>
 
@@ -32,11 +32,11 @@ export default function AboutPage() {
           },
           {
             title: "Verified Before Dispatch",
-            desc: "Every order is confirmed on WhatsApp and quality checked before shipping out.",
+            desc: "Every order is confirmed via WhatsApp and quality checked before shipping out.",
           },
           {
-            title: "Direct Support",
-            desc: "WhatsApp support for product specs, stock updates, tracking, and 48-hour damage claims.",
+            title: "Direct Online Support",
+            desc: "Digital support for product specs, stock updates, tracking, and 24-hour unboxing-video claims.",
           },
         ].map((card) => (
           <div
@@ -52,16 +52,25 @@ export default function AboutPage() {
       <section className="space-y-4 rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-6 text-sm leading-relaxed text-zinc-300 shadow-[0_16px_40px_rgba(0,0,0,0.4)] ring-1 ring-white/[0.04] sm:p-8">
         <h2 className="text-xl font-semibold text-[#F8F9FA]">How We Operate</h2>
         <p>
-          <strong className="text-[#F8F9FA]">Direct Store Orders (COD / UPI):</strong> Orders placed on
-          our homepage or{" "}
+          <strong className="text-[#F8F9FA]">Direct Online Orders:</strong> Orders placed through
+          our storefront or{" "}
           <Link href="/order" className="text-amber-400 underline underline-offset-2">
-            /order
+            checkout
           </Link>{" "}
-          page ship directly via Shadowfax with zero-advance Cash on Delivery.
+          ship across serviceable Indian PIN codes via tracked couriers. There is no physical
+          walk-in store. Read our{" "}
+          <Link href="/shipping-policy" className="text-amber-400 underline underline-offset-2">
+            Shipping Policy
+          </Link>{" "}
+          and{" "}
+          <Link href="/return-policy" className="text-amber-400 underline underline-offset-2">
+            24-Hour Return Policy
+          </Link>
+          .
         </p>
         <p>
-          <strong className="text-[#F8F9FA]">Amazon Affiliate Picks:</strong> Select kitchen listings
-          may link out to Amazon.in via disclosed affiliate links (see our{" "}
+          <strong className="text-[#F8F9FA]">Affiliate Picks:</strong> Select external listings link
+          out to Amazon.in via disclosed affiliate links (see our{" "}
           <Link
             href="/affiliate-disclosure"
             className="text-amber-400 underline underline-offset-2"
@@ -70,15 +79,19 @@ export default function AboutPage() {
           </Link>
           ).
         </p>
-        <div className="pt-2">
-          <a
-            href={`https://wa.me/${waNum}`}
-            target="_blank"
-            rel="noopener noreferrer"
+        <div className="flex flex-wrap gap-3 pt-2">
+          <Link
+            href="/contact"
             className="inline-block rounded-full bg-amber-500 px-6 py-2.5 text-xs font-semibold text-[#0B0D10] transition hover:bg-amber-400"
           >
-            Contact Support on WhatsApp
-          </a>
+            Visit Help Center
+          </Link>
+          <Link
+            href="/#catalog"
+            className="inline-block rounded-full bg-white/[0.06] px-6 py-2.5 text-xs font-semibold text-zinc-200 ring-1 ring-white/[0.1] transition hover:text-amber-300"
+          >
+            Browse Gadgets
+          </Link>
         </div>
       </section>
     </article>

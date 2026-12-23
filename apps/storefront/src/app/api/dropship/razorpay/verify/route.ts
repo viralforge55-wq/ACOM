@@ -6,6 +6,7 @@ import {
   resolveOrderLineItems,
   verifyRazorpaySignature,
 } from "@/lib/server/dropship_checkout";
+import { markOrderPaidInSupabase } from "@/lib/server/supabase_orders";
 
 export const runtime = "nodejs";
 
@@ -55,15 +56,22 @@ export async function POST(request: NextRequest) {
     ? resolved.lineItems.map((l) => `${l.product.title} x ${l.quantity}`).join(" | ")
     : String(body.productSlug ?? "");
 
-  await logOrderToGoogleSheets({
-    event: "payment.verified",
-    order_id: orderId,
-    razorpay_order_id: razorpayOrderId,
-    razorpay_payment_id: razorpayPaymentId,
-    status: "PAID",
-    payment_method: "PREPAID_RAZORPAY",
-    total_inr: totalInr,
-  });
+  await Promise.all([
+    logOrderToGoogleSheets({
+      event: "payment.verified",
+      order_id: orderId,
+      razorpay_order_id: razorpayOrderId,
+      razorpay_payment_id: razorpayPaymentId,
+      status: "PAID",
+      payment_method: "PREPAID_RAZORPAY",
+      total_inr: totalInr,
+    }),
+    markOrderPaidInSupabase({
+      orderId,
+      razorpayOrderId,
+      razorpayPaymentId,
+    }),
+  ]);
 
   const whatsappUrl = buildWhatsappConfirmUrl({
     orderId,

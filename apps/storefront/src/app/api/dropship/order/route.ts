@@ -5,6 +5,11 @@ import {
   logOrderToGoogleSheets,
   validateDropshipOrder,
 } from "@/lib/server/dropship_checkout";
+import {
+  buildOrderRecord,
+  resolveAuthenticatedUser,
+  saveOrderToSupabase,
+} from "@/lib/server/supabase_orders";
 
 export const runtime = "nodejs";
 
@@ -26,25 +31,39 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { data, product, lineItems, totalInr, orderId } = parsed;
+  const { data, product, lineItems, shippingInr, totalInr, orderId } = parsed;
   const itemsSummary = lineItems.map((l) => `${l.product.title} x ${l.quantity}`).join(" | ");
   const totalQty = lineItems.reduce((sum, l) => sum + l.quantity, 0);
+  const verifiedAuth = await resolveAuthenticatedUser(request.headers.get("authorization"));
 
   if (data.paymentMethod === "COD") {
-    const sheetLogged = await logOrderToGoogleSheets({
-      event: "order.created",
-      order_id: orderId,
+    const orderRecord = buildOrderRecord({
+      orderId,
+      userId: verifiedAuth?.userId ?? null,
       status: "Pending COD Confirm",
-      payment_method: "COD",
-      product_slug: lineItems.map((l) => l.product.slug).join(", "),
-      product_title: itemsSummary,
-      quantity: totalQty,
-      total_inr: totalInr,
-      customer_name: data.customerName,
-      phone: data.phone,
-      email: data.email,
-      address: `${data.addressLine1}, ${data.city}, ${data.state} - ${data.pincode}`,
+      data,
+      lineItems,
+      shippingInr,
+      totalInr,
     });
+
+    const [sheetLogged, supabaseSaved] = await Promise.all([
+      logOrderToGoogleSheets({
+        event: "order.created",
+        order_id: orderId,
+        status: "Pending COD Confirm",
+        payment_method: "COD",
+        product_slug: lineItems.map((l) => l.product.slug).join(", "),
+        product_title: itemsSummary,
+        quantity: totalQty,
+        total_inr: totalInr,
+        customer_name: data.customerName,
+        phone: data.phone,
+        email: data.email,
+        address: `${data.addressLine1}, ${data.city}, ${data.state} - ${data.pincode}`,
+      }),
+      saveOrderToSupabase(orderRecord, verifiedAuth?.token),
+    ]);
 
     const whatsappUrl = buildWhatsappConfirmUrl({
       orderId,
@@ -59,7 +78,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         ok: true,
-        data: { orderId, status: "Pending COD Confirm", totalInr, paymentMethod: "COD", sheetLogged, whatsappUrl },
+        data: {
+          orderId,
+          status: "Pending COD Confirm",
+          totalInr,
+          paymentMethod: "COD",
+          sheetLogged,
+          supabaseSaved,
+          whatsappUrl,
+        },
       },
       { status: 201, headers: { "Cache-Control": "no-store" } },
     );
@@ -107,21 +134,35 @@ export async function POST(request: NextRequest) {
     }
 
     const rzpOrder = (await rzpResp.json()) as { id: string; amount: number; currency: string };
-    await logOrderToGoogleSheets({
-      event: "order.created",
-      order_id: orderId,
-      razorpay_order_id: rzpOrder.id,
+    const orderRecord = buildOrderRecord({
+      orderId,
+      userId: verifiedAuth?.userId ?? null,
       status: "PendingPayment",
-      payment_method: "PREPAID_RAZORPAY",
-      product_slug: lineItems.map((l) => l.product.slug).join(", "),
-      product_title: itemsSummary,
-      quantity: totalQty,
-      total_inr: totalInr,
-      customer_name: data.customerName,
-      phone: data.phone,
-      email: data.email,
-      address: `${data.addressLine1}, ${data.city}, ${data.state} - ${data.pincode}`,
+      data,
+      lineItems,
+      shippingInr,
+      totalInr,
+      razorpayOrderId: rzpOrder.id,
     });
+
+    const [, supabaseSaved] = await Promise.all([
+      logOrderToGoogleSheets({
+        event: "order.created",
+        order_id: orderId,
+        razorpay_order_id: rzpOrder.id,
+        status: "PendingPayment",
+        payment_method: "PREPAID_RAZORPAY",
+        product_slug: lineItems.map((l) => l.product.slug).join(", "),
+        product_title: itemsSummary,
+        quantity: totalQty,
+        total_inr: totalInr,
+        customer_name: data.customerName,
+        phone: data.phone,
+        email: data.email,
+        address: `${data.addressLine1}, ${data.city}, ${data.state} - ${data.pincode}`,
+      }),
+      saveOrderToSupabase(orderRecord, verifiedAuth?.token),
+    ]);
 
     return NextResponse.json(
       {
@@ -131,6 +172,7 @@ export async function POST(request: NextRequest) {
           status: "PendingPayment",
           paymentMethod: "PREPAID_RAZORPAY",
           totalInr,
+          supabaseSaved,
           razorpay: {
             keyId,
             orderId: rzpOrder.id,

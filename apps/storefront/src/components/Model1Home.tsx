@@ -25,7 +25,7 @@ const FAQS = [
   },
   {
     q: "What if an item arrives damaged?",
-    a: "Share a quick unboxing video on WhatsApp within 48 hours of delivery so we can arrange a replacement.",
+    a: "Claims are accepted strictly within 24 hours of delivery with an unedited, continuous unboxing video sent on WhatsApp. No proof, no return.",
   },
 ];
 
@@ -129,7 +129,7 @@ export function Model1Home({ products }: Props) {
             </Link>
           </div>
           <p className="pt-2 text-xs font-medium text-zinc-300/90">
-            Shipping Charges Apply at Checkout <span className="mx-1.5 text-zinc-600">·</span> 7-Day Replacement{" "}
+            Shipping Charges Apply at Checkout <span className="mx-1.5 text-zinc-600">·</span> 24-Hr Video-Proof Claim{" "}
             <span className="mx-1.5 text-zinc-600">·</span> Quality Checked
           </p>
         </div>

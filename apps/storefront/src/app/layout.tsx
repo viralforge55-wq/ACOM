@@ -11,12 +11,27 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://acom-pearl.vercel.app"),
   title: {
     default: "ACOM — Everyday Utility. Engineered to Last.",
     template: "%s — ACOM",
   },
   description:
-    "Curated everyday smart gadgets for homes, cars, and travel — delivered across India.",
+    "Curated everyday smart gadgets for homes, cars, and travel — online-only store with tracked pan-India delivery.",
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: "ACOM",
+    title: "ACOM — Everyday Utility. Engineered to Last.",
+    description:
+      "Curated everyday smart gadgets for homes, cars, and travel — flat ₹60 tracked pan-India shipping.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ACOM — Everyday Utility. Engineered to Last.",
+    description:
+      "Curated everyday smart gadgets for homes, cars, and travel — flat ₹60 tracked pan-India shipping.",
+  },
 };
 
 export default function RootLayout({

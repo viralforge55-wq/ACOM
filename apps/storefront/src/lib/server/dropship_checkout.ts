@@ -117,7 +117,7 @@ export function validateDropshipOrder(raw: unknown): ValidatedOrder {
 
   const paymentMethod = String(obj.paymentMethod ?? "").trim().toUpperCase();
   if (paymentMethod !== "COD" && paymentMethod !== "PREPAID_RAZORPAY") {
-    return { ok: false, message: "Choose COD or Prepaid (Razorpay).", fields: ["paymentMethod"] };
+    return { ok: false, message: "Choose COD or Online Payment.", fields: ["paymentMethod"] };
   }
 
   const customerName = String(obj.customerName ?? "").trim();
