@@ -12,7 +12,7 @@ describe("dropship checkout helpers", () => {
     const valid = validateDropshipOrder({
       productSlug: "electric-neck-pulse-massager-3in1",
       quantity: 2,
-      paymentMethod: "COD",
+      paymentMethod: "PREPAID_RAZORPAY",
       customerName: "Prem Kumar",
       phone: "9876543210",
       email: "prem@example.com",
@@ -24,10 +24,23 @@ describe("dropship checkout helpers", () => {
     assert.equal(valid.ok, true);
     if (valid.ok) assert.equal(valid.totalInr, 1658);
 
-    const tampered = validateDropshipOrder({
+    const codRejected = validateDropshipOrder({
       productSlug: "electric-neck-pulse-massager-3in1",
       quantity: 1,
       paymentMethod: "COD",
+      customerName: "Prem Kumar",
+      phone: "9876543210",
+      addressLine1: "123 MG Road",
+      city: "Hyderabad",
+      state: "Telangana",
+      pincode: "500001",
+    });
+    assert.equal(codRejected.ok, false);
+
+    const tampered = validateDropshipOrder({
+      productSlug: "electric-neck-pulse-massager-3in1",
+      quantity: 1,
+      paymentMethod: "PREPAID_RAZORPAY",
       price: 1,
       customerName: "Prem",
       phone: "9876543210",
@@ -56,7 +69,7 @@ describe("dropship checkout helpers", () => {
         { productSlug: "electric-neck-pulse-massager-3in1", quantity: 1 }, // 799
         { productSlug: "portable-mini-car-vacuum-cleaner", quantity: 2 }, // 1798
       ],
-      paymentMethod: "COD",
+      paymentMethod: "PREPAID_RAZORPAY",
       customerName: "Prem Kumar",
       phone: "9876543210",
       addressLine1: "123 MG Road",

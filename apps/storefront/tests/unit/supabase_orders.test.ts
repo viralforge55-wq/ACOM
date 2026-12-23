@@ -21,7 +21,7 @@ describe("supabase orders helpers", () => {
         { productSlug: "electric-neck-pulse-massager-3in1", quantity: 1 },
         { productSlug: "portable-mini-car-vacuum-cleaner", quantity: 1 },
       ],
-      paymentMethod: "COD",
+      paymentMethod: "PREPAID_RAZORPAY",
       customerName: "Prem Kumar",
       phone: "9876543210",
       email: "prem@example.com",
@@ -37,7 +37,7 @@ describe("supabase orders helpers", () => {
     const guestRow = buildOrderRecord({
       orderId: validated.orderId,
       userId: null,
-      status: "Pending COD Confirm",
+      status: "PendingPayment",
       data: validated.data,
       lineItems: validated.lineItems,
       shippingInr: validated.shippingInr,

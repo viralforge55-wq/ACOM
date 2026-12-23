@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sameOrigin, failure } from "@/lib/server/checkout_proxy";
 import {
-  buildWhatsappConfirmUrl,
   logOrderToGoogleSheets,
   validateDropshipOrder,
 } from "@/lib/server/dropship_checkout";
@@ -36,63 +35,7 @@ export async function POST(request: NextRequest) {
   const totalQty = lineItems.reduce((sum, l) => sum + l.quantity, 0);
   const verifiedAuth = await resolveAuthenticatedUser(request.headers.get("authorization"));
 
-  if (data.paymentMethod === "COD") {
-    const orderRecord = buildOrderRecord({
-      orderId,
-      userId: verifiedAuth?.userId ?? null,
-      status: "Pending COD Confirm",
-      data,
-      lineItems,
-      shippingInr,
-      totalInr,
-    });
-
-    const [sheetLogged, supabaseSaved] = await Promise.all([
-      logOrderToGoogleSheets({
-        event: "order.created",
-        order_id: orderId,
-        status: "Pending COD Confirm",
-        payment_method: "COD",
-        product_slug: lineItems.map((l) => l.product.slug).join(", "),
-        product_title: itemsSummary,
-        quantity: totalQty,
-        total_inr: totalInr,
-        customer_name: data.customerName,
-        phone: data.phone,
-        email: data.email,
-        address: `${data.addressLine1}, ${data.city}, ${data.state} - ${data.pincode}`,
-      }),
-      saveOrderToSupabase(orderRecord, verifiedAuth?.token),
-    ]);
-
-    const whatsappUrl = buildWhatsappConfirmUrl({
-      orderId,
-      itemsSummary,
-      totalInr,
-      paymentLabel: "COD",
-      customerName: data.customerName,
-      city: data.city,
-      pincode: data.pincode,
-    });
-
-    return NextResponse.json(
-      {
-        ok: true,
-        data: {
-          orderId,
-          status: "Pending COD Confirm",
-          totalInr,
-          paymentMethod: "COD",
-          sheetLogged,
-          supabaseSaved,
-          whatsappUrl,
-        },
-      },
-      { status: 201, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  // PREPAID_RAZORPAY (fail-closed if Razorpay env keys are not configured)
+  // PREPAID ONLY (fail-closed if payment gateway env keys are not configured)
   const keyId = process.env.RAZORPAY_KEY_ID?.trim();
   const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
   if (!keyId || !keySecret) {
@@ -101,7 +44,8 @@ export async function POST(request: NextRequest) {
         ok: false,
         error: {
           code: "RAZORPAY_NOT_CONFIGURED",
-          message: "Online payment is temporarily unavailable. Please choose Cash on Delivery.",
+          message:
+            "Online payment gateway is being activated. Please message us on WhatsApp to complete your prepaid order.",
           details: {},
         },
       },
@@ -128,7 +72,7 @@ export async function POST(request: NextRequest) {
 
     if (!rzpResp.ok) {
       return NextResponse.json(
-        { ok: false, error: { code: "PAYMENT_GATEWAY_ERROR", message: "Could not start payment. Try COD or retry.", details: {} } },
+        { ok: false, error: { code: "PAYMENT_GATEWAY_ERROR", message: "Could not start online payment. Please retry.", details: {} } },
         { status: 502, headers: { "Cache-Control": "no-store" } },
       );
     }

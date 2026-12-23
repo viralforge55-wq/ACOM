@@ -75,7 +75,7 @@ export default function ShippingPolicyPage() {
           <p>
             Delivery time depends on your <strong className="text-[#F8F9FA]">PIN code, city or
             remote location, weather conditions, public holidays, and courier availability</strong>{" "}
-            (through tracked partners such as Shadowfax). Because transit speed varies by route, we
+            (through tracked pan-India courier partners). Because transit speed varies by route, we
             do not promise a fixed number of delivery days. Once your order is dispatched, tracking
             details are sent to your WhatsApp number.
           </p>

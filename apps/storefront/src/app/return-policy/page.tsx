@@ -110,7 +110,7 @@ export default function ReturnPolicyPage() {
             Once our team verifies your unboxing video against dispatch records, approved claims are
             resolved with a <strong className="text-[#F8F9FA]">free replacement</strong>. If the
             exact product is out of stock, we offer an alternative product or refund to the original
-            payment method (or UPI/bank transfer for Cash on Delivery orders) after verification.
+            payment method after verification.
             Shipping charges (₹60) are non-refundable unless we dispatched the wrong or defective
             item.
           </p>

@@ -5,7 +5,7 @@ import { FileText, ShieldCheck } from "lucide-react";
 export const metadata: Metadata = {
   title: "Terms & Conditions",
   description:
-    "Terms and conditions for browsing and placing direct online orders on ACOM, including pricing, order cancellations, COD confirmation, and warranty rules.",
+    "Terms and conditions for browsing and placing prepaid online orders on ACOM, including pricing, order cancellations, and warranty rules.",
 };
 
 export default function TermsPage() {
@@ -53,32 +53,28 @@ export default function TermsPage() {
         </section>
 
         <section className="space-y-2 border-b border-white/[0.08] pb-6">
-          <h2 className="text-lg font-bold text-[#F8F9FA]">2. Orders, COD &amp; Cancellations</h2>
+          <h2 className="text-lg font-bold text-[#F8F9FA]">2. Prepaid Orders &amp; Cancellations</h2>
           <ul className="list-disc space-y-2 pl-5">
             <li>
               <strong className="text-[#F8F9FA]">Order Acceptance:</strong> Submitting an order
-              request generates an Order ID (e.g., ACOM-…). Orders are confirmed once verified by
-              our team before dispatch.
+              generates an Order ID (e.g., ACOM-…). Orders are accepted and queued for dispatch
+              only after prepaid payment confirmation.
             </li>
             <li>
-              <strong className="text-[#F8F9FA]">Cash on Delivery (COD):</strong> COD orders require
-              confirmation on WhatsApp prior to dispatch to prevent fake bookings and courier
-              delays. Please keep the exact invoice amount ready at delivery.
-            </li>
-            <li>
-              <strong className="text-[#F8F9FA]">Prepaid Online Orders:</strong> When online payment
-              options are enabled at checkout, orders are confirmed after server-side payment
-              verification. ACOM never stores card numbers, CVV, or UPI PINs.
+              <strong className="text-[#F8F9FA]">Prepaid Only (No COD):</strong> All direct orders
+              are processed on a prepaid basis (UPI, Debit/Credit Cards, or Net Banking). Cash on
+              Delivery is not offered. ACOM never stores card numbers, CVV, or UPI PINs.
             </li>
             <li>
               <strong className="text-[#F8F9FA]">Cancellations:</strong> You may cancel an order{" "}
-              <strong className="text-[#F8F9FA]">before dispatch</strong> by contacting support with
-              your Order ID. Once handed over to the courier, orders cannot be cancelled mid-transit.
+              <strong className="text-[#F8F9FA]">before it is dispatched</strong> by contacting
+              support with your Order ID for a full refund to your original payment method. Once
+              handed over to the courier, orders cannot be cancelled mid-transit.
             </li>
             <li>
-              <strong className="text-[#F8F9FA]">Misuse Prevention:</strong> ACOM reserves the right
-              to cancel duplicate, suspicious, or unverified orders and restrict COD access for
-              repeated unconfirmed bookings or parcel refusals.
+              <strong className="text-[#F8F9FA]">Verification &amp; Fraud Prevention:</strong> ACOM
+              reserves the right to cancel duplicate, suspicious, or unverified orders and issue a
+              full refund for any captured amount.
             </li>
           </ul>
         </section>

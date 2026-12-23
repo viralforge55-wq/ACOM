@@ -28,7 +28,7 @@ declare global {
 export default function OrderPage() {
   const { user } = useAuth();
   const { items, hydrated, addItem, setItemQty, removeItem, clearCart } = useCart();
-  const [paymentMethod, setPaymentMethod] = useState<"COD" | "PREPAID_RAZORPAY">("COD");
+  const paymentMethod = "PREPAID_RAZORPAY" as const;
   const [emailInput, setEmailInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -131,22 +131,9 @@ export default function OrderPage() {
         return;
       }
 
-      if (paymentMethod === "COD") {
-        setResult({
-          orderId: json.data.orderId,
-          status: json.data.status,
-          totalInr: json.data.totalInr,
-          items: receiptItems,
-          shippingInr,
-          whatsappUrl: json.data.whatsappUrl,
-        });
-        clearCart();
-        return;
-      }
-
       const rzp = json.data.razorpay;
       if (!window.Razorpay || !rzp) {
-        setError("Online checkout is loading. Please try again or pick Cash on Delivery.");
+        setError("Online checkout is loading. Please try again in a moment.");
         return;
       }
 
@@ -347,7 +334,7 @@ export default function OrderPage() {
                       <div>
                         <p className="text-sm font-medium text-[#F8F9FA]">Standard Delivery</p>
                         <p className="text-xs text-zinc-400">
-                          Tracked Shadowfax shipping · varies by location
+                          Tracked pan-India shipping · varies by location
                         </p>
                       </div>
                     </div>
@@ -361,41 +348,24 @@ export default function OrderPage() {
               <div className="space-y-4">
                 <h2 className="text-xl font-semibold tracking-tight text-[#F8F9FA]">Payment</h2>
                 <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod("COD")}
-                    className="flex w-full items-center justify-between gap-4 py-4 text-left transition hover:bg-white/[0.02]"
-                  >
+                  <div className="flex w-full items-center justify-between gap-4 py-4 text-left">
                     <div className="flex items-center gap-3">
-                      <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${paymentMethod === "COD" ? "border-amber-400" : "border-zinc-600"}`}>
-                        {paymentMethod === "COD" && <span className="h-2 w-2 rounded-full bg-amber-400" />}
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full border border-amber-400">
+                        <span className="h-2 w-2 rounded-full bg-amber-400" />
                       </span>
                       <div>
-                        <p className="text-sm font-medium text-[#F8F9FA]">Cash on Delivery (COD)</p>
-                        <p className="text-xs text-zinc-400">Pay exact amount upon delivery</p>
+                        <p className="text-sm font-medium text-[#F8F9FA]">
+                          Prepaid Online Payment (UPI / Card / Net Banking)
+                        </p>
+                        <p className="text-xs text-zinc-400">
+                          Prepaid orders only · Instant confirmation after payment
+                        </p>
                       </div>
                     </div>
-                    <span className="text-xs font-semibold text-zinc-300">₹{totalInr.toLocaleString("en-IN")}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod("PREPAID_RAZORPAY")}
-                    className="flex w-full items-center justify-between gap-4 py-4 text-left transition hover:bg-white/[0.02]"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${paymentMethod === "PREPAID_RAZORPAY" ? "border-amber-400" : "border-zinc-600"}`}>
-                        {paymentMethod === "PREPAID_RAZORPAY" && <span className="h-2 w-2 rounded-full bg-amber-400" />}
-                      </span>
-                      <div>
-                        <p className="text-sm font-medium text-[#F8F9FA]">UPI / Card (Online)</p>
-                        <p className="text-xs text-zinc-400">Instant online confirmation</p>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                    <span className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                       UPI · Visa · MC
                     </span>
-                  </button>
+                  </div>
                 </div>
               </div>
 
@@ -407,9 +377,7 @@ export default function OrderPage() {
                 >
                   {busy
                     ? "Processing…"
-                    : paymentMethod === "COD"
-                      ? `Place COD Order — ₹${totalInr.toLocaleString("en-IN")}`
-                      : `Pay & Place Order — ₹${totalInr.toLocaleString("en-IN")}`}
+                    : `Pay & Place Order — ₹${totalInr.toLocaleString("en-IN")}`}
                 </button>
                 <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
                   <Lock className="h-3 w-3 text-amber-400" />

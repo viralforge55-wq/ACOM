@@ -13,7 +13,7 @@ export type OrderInput = {
   productSlug: string;
   quantity: number;
   items: Array<{ productSlug: string; quantity: number }>;
-  paymentMethod: "COD" | "PREPAID_RAZORPAY";
+  paymentMethod: "PREPAID_RAZORPAY";
   customerName: string;
   phone: string;
   email: string;
@@ -115,9 +115,13 @@ export function validateDropshipOrder(raw: unknown): ValidatedOrder {
     return { ok: false, message: resolved.message, fields: ["items"] };
   }
 
-  const paymentMethod = String(obj.paymentMethod ?? "").trim().toUpperCase();
-  if (paymentMethod !== "COD" && paymentMethod !== "PREPAID_RAZORPAY") {
-    return { ok: false, message: "Choose COD or Online Payment.", fields: ["paymentMethod"] };
+  const paymentMethod = String(obj.paymentMethod ?? "PREPAID_RAZORPAY").trim().toUpperCase();
+  if (paymentMethod !== "PREPAID_RAZORPAY") {
+    return {
+      ok: false,
+      message: "Prepaid online payment (UPI / Card / Net Banking) is required for all orders.",
+      fields: ["paymentMethod"],
+    };
   }
 
   const customerName = String(obj.customerName ?? "").trim();

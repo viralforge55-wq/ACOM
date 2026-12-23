@@ -32,7 +32,7 @@ const QUICK_TOPICS = [
   },
   {
     title: "Terms & Cancellations",
-    desc: "Cancel before dispatch, COD rules, and buyer protection terms.",
+    desc: "Cancel before dispatch, prepaid order rules, and buyer protection terms.",
     href: "/terms",
     cta: "Terms & Conditions →",
     icon: ShieldCheck,
