@@ -7,38 +7,40 @@ export const metadata: Metadata = {
 
 export default function AffiliateDisclosurePage() {
   return (
-    <article className="mx-auto max-w-2xl space-y-6">
-      <header className="space-y-2 border-b border-line pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Compliance</p>
-        <h1 className="font-serif text-3xl font-medium text-ink">Affiliate Disclosure</h1>
+    <article className="mx-auto max-w-3xl space-y-6">
+      <header className="space-y-2 rounded-3xl bg-gradient-to-br from-[#181C24] via-[#12151B] to-[#0D1015] p-8 shadow-[0_22px_50px_rgba(0,0,0,0.48)] ring-1 ring-white/[0.04]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">
+          Compliance
+        </p>
+        <h1 className="text-3xl font-bold text-[#F8F9FA]">Affiliate Disclosure</h1>
       </header>
 
-      <div className="space-y-4 text-sm leading-relaxed text-ink">
-        <p>
+      <div className="space-y-5 rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-6 text-sm leading-relaxed text-zinc-300 shadow-[0_16px_40px_rgba(0,0,0,0.4)] ring-1 ring-white/[0.04] sm:p-8">
+        <p className="text-[#F8F9FA]">
           ACOM participates in affiliate marketing programs with external marketplaces and merchant
           networks. When you click a &ldquo;View Deal&rdquo; link on ACOM and complete a qualifying
           purchase on the merchant&rsquo;s website, ACOM may earn an affiliate commission at no
           additional cost to you.
         </p>
 
-        <h2 className="pt-2 font-serif text-xl font-medium text-ink">
-          How outbound links work
-        </h2>
-        <p className="text-muted">
-          Clicking &ldquo;View Deal&rdquo; records an anonymous click event (with no personal
-          contact information) and redirects your browser through our same-origin redirector
-          (<code className="font-mono text-xs">/go/…</code>) to the merchant&rsquo;s product page
-          with the partner tracking parameter attached.
-        </p>
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold text-[#F8F9FA]">How outbound links work</h2>
+          <p>
+            Clicking &ldquo;View Deal&rdquo; records an anonymous click event (with no personal
+            contact information) and redirects your browser through our same-origin redirector (
+            <code className="font-mono text-xs text-amber-400">/go/…</code>) to the merchant&rsquo;s
+            product page with the partner tracking parameter attached.
+          </p>
+        </section>
 
-        <h2 className="pt-2 font-serif text-xl font-medium text-ink">
-          Pricing and availability
-        </h2>
-        <p className="text-muted">
-          Display prices shown on ACOM affiliate pages are indicative only. Final selling prices,
-          taxes, shipping charges, warranty terms, and returns are determined exclusively by the
-          external merchant at checkout.
-        </p>
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold text-[#F8F9FA]">Pricing and availability</h2>
+          <p>
+            Display prices shown on ACOM affiliate pages are indicative only. Final selling prices,
+            taxes, shipping charges, warranty terms, and returns are determined exclusively by the
+            external merchant at checkout.
+          </p>
+        </section>
       </div>
     </article>
   );

@@ -8,27 +8,25 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <article className="mx-auto max-w-3xl space-y-6">
-      <header className="space-y-2 rounded-3xl bg-pedestal p-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+      <header className="space-y-2 rounded-3xl bg-gradient-to-br from-[#181C24] via-[#12151B] to-[#0D1015] p-8 shadow-[0_22px_50px_rgba(0,0,0,0.48)] ring-1 ring-white/[0.04]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">
           Policies &amp; Trust
         </p>
-        <h1 className="font-serif text-3xl font-medium text-ink">
-          Terms, Shipping &amp; Returns
-        </h1>
+        <h1 className="text-3xl font-bold text-[#F8F9FA]">Terms, Shipping &amp; Returns</h1>
       </header>
 
-      <div className="space-y-6 rounded-2xl border border-line bg-surface p-6 text-sm leading-relaxed text-muted sm:p-8">
+      <div className="space-y-6 rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-6 text-sm leading-relaxed text-zinc-300 shadow-[0_16px_40px_rgba(0,0,0,0.4)] ring-1 ring-white/[0.04] sm:p-8">
         <section className="space-y-2">
-          <h2 className="font-serif text-xl font-medium text-ink">Shipping &amp; Delivery</h2>
+          <h2 className="text-lg font-semibold text-[#F8F9FA]">Shipping &amp; Delivery</h2>
           <p>
-            Direct orders include free standard pan-India shipping. Dispatch typically takes 24–48
-            hours after WhatsApp confirmation, with estimated delivery in 3–5 business days for
-            major cities and 5–7 business days for other PIN codes.
+            Direct orders include flat ₹60 standard pan-India shipping per order via Shadowfax. Exact dispatch and
+            delivery times depend on your PIN code, location, weather, and courier availability;
+            tracking details are shared on WhatsApp once shipped.
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-serif text-xl font-medium text-ink">Cash on Delivery (COD)</h2>
+          <h2 className="text-lg font-semibold text-[#F8F9FA]">Cash on Delivery (COD)</h2>
           <p>
             COD orders are confirmed via WhatsApp before dispatch to prevent fake bookings and
             delivery delays. Please keep the exact order amount ready at delivery.
@@ -36,7 +34,7 @@ export default function TermsPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-serif text-xl font-medium text-ink">
+          <h2 className="text-lg font-semibold text-[#F8F9FA]">
             Damaged / Defective Replacement Policy
           </h2>
           <p>
@@ -47,7 +45,7 @@ export default function TermsPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-serif text-xl font-medium text-ink">Affiliate Listings</h2>
+          <h2 className="text-lg font-semibold text-[#F8F9FA]">Affiliate Listings</h2>
           <p>
             For Amazon.in affiliate listings, Amazon is the seller of record and handles billing,
             delivery, warranties, and returns directly. Prices shown are indicative and may change

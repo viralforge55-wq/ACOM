@@ -3,9 +3,16 @@ import { DROPSHIP_LAUNCH_CATALOG, type DropshipLaunchProduct } from "@/lib/drops
 
 export { DROPSHIP_LAUNCH_CATALOG, type DropshipLaunchProduct };
 
+export type OrderLineItem = {
+  product: DropshipLaunchProduct;
+  quantity: number;
+  lineTotalInr: number;
+};
+
 export type OrderInput = {
   productSlug: string;
   quantity: number;
+  items: Array<{ productSlug: string; quantity: number }>;
   paymentMethod: "COD" | "PREPAID_RAZORPAY";
   customerName: string;
   phone: string;
@@ -17,7 +24,15 @@ export type OrderInput = {
 };
 
 export type ValidatedOrder =
-  | { ok: true; data: OrderInput; product: DropshipLaunchProduct; totalInr: number; orderId: string }
+  | {
+      ok: true;
+      data: OrderInput;
+      product: DropshipLaunchProduct;
+      lineItems: OrderLineItem[];
+      shippingInr: number;
+      totalInr: number;
+      orderId: string;
+    }
   | { ok: false; message: string; fields: string[] };
 
 const PHONE_RE = /^[6-9][0-9]{9}$/;
@@ -35,6 +50,39 @@ export function generateOrderId(): string {
   return `ACOM-${stamp}-${rand}`;
 }
 
+export function resolveOrderLineItems(
+  rawItems: Array<{ productSlug: string; quantity: number }>,
+): { ok: true; lineItems: OrderLineItem[]; shippingInr: number; totalInr: number } | { ok: false; message: string } {
+  if (!rawItems.length || rawItems.length > 10) {
+    return { ok: false, message: "Add at least one product to your bag." };
+  }
+  const merged = new Map<string, number>();
+  for (const entry of rawItems) {
+    const slug = String(entry.productSlug ?? "").trim().toLowerCase();
+    const qty = Number(entry.quantity);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 5) {
+      return { ok: false, message: "Quantity must be between 1 and 5 per item." };
+    }
+    const product = findDropshipProduct(slug);
+    if (!product || !product.inStock) {
+      return { ok: false, message: "One or more selected products are unavailable." };
+    }
+    merged.set(slug, Math.min(5, (merged.get(slug) ?? 0) + qty));
+  }
+
+  const lineItems: OrderLineItem[] = [];
+  let subtotal = 0;
+  let maxShipping = 0;
+  for (const [slug, quantity] of merged.entries()) {
+    const product = findDropshipProduct(slug)!;
+    const lineTotalInr = product.priceInr * quantity;
+    subtotal += lineTotalInr;
+    if (product.shippingInr > maxShipping) maxShipping = product.shippingInr;
+    lineItems.push({ product, quantity, lineTotalInr });
+  }
+  return { ok: true, lineItems, shippingInr: maxShipping, totalInr: subtotal + maxShipping };
+}
+
 export function validateDropshipOrder(raw: unknown): ValidatedOrder {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return { ok: false, message: "Invalid order request body.", fields: [] };
@@ -49,15 +97,22 @@ export function validateDropshipOrder(raw: unknown): ValidatedOrder {
     return { ok: false, message: "Pricing fields cannot be supplied by client.", fields: forbidden };
   }
 
-  const productSlug = String(obj.productSlug ?? "").trim().toLowerCase();
-  const product = findDropshipProduct(productSlug);
-  if (!product || !product.inStock) {
-    return { ok: false, message: "Selected product is unavailable.", fields: ["productSlug"] };
+  // Support both multi-item `items: [...]` and legacy single `{ productSlug, quantity }`
+  let requestedItems: Array<{ productSlug: string; quantity: number }> = [];
+  if (Array.isArray(obj.items) && obj.items.length > 0) {
+    requestedItems = obj.items.map((it) => {
+      const rec = (it && typeof it === "object" ? it : {}) as Record<string, unknown>;
+      return { productSlug: String(rec.productSlug ?? ""), quantity: Number(rec.quantity) };
+    });
+  } else if (obj.productSlug) {
+    requestedItems = [{ productSlug: String(obj.productSlug ?? ""), quantity: Number(obj.quantity) }];
+  } else {
+    return { ok: false, message: "Add at least one product to your bag.", fields: ["items"] };
   }
 
-  const qty = Number(obj.quantity);
-  if (!Number.isInteger(qty) || qty < 1 || qty > 5) {
-    return { ok: false, message: "Quantity must be between 1 and 5.", fields: ["quantity"] };
+  const resolved = resolveOrderLineItems(requestedItems);
+  if (!resolved.ok) {
+    return { ok: false, message: resolved.message, fields: ["items"] };
   }
 
   const paymentMethod = String(obj.paymentMethod ?? "").trim().toUpperCase();
@@ -89,15 +144,21 @@ export function validateDropshipOrder(raw: unknown): ValidatedOrder {
     return { ok: false, message: "Enter a valid 6-digit Indian PIN code.", fields: ["pincode"] };
   }
 
-  const totalInr = product.priceInr * qty + product.shippingInr;
+  const primary = resolved.lineItems[0];
   return {
     ok: true,
-    product,
-    totalInr,
+    product: primary.product,
+    lineItems: resolved.lineItems,
+    shippingInr: resolved.shippingInr,
+    totalInr: resolved.totalInr,
     orderId: generateOrderId(),
     data: {
-      productSlug: product.slug,
-      quantity: qty,
+      productSlug: primary.product.slug,
+      quantity: primary.quantity,
+      items: resolved.lineItems.map((l) => ({
+        productSlug: l.product.slug,
+        quantity: l.quantity,
+      })),
       paymentMethod,
       customerName,
       phone,
@@ -129,8 +190,9 @@ export function verifyRazorpaySignature(
 
 export function buildWhatsappConfirmUrl(params: {
   orderId: string;
-  productTitle: string;
-  quantity: number;
+  productTitle?: string;
+  quantity?: number;
+  itemsSummary?: string;
   totalInr: number;
   paymentLabel: string;
   customerName: string;
@@ -138,10 +200,13 @@ export function buildWhatsappConfirmUrl(params: {
   pincode: string;
 }): string {
   const num = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+  const itemsLine = params.itemsSummary
+    ? `Items: ${params.itemsSummary}`
+    : `Item: ${params.productTitle ?? ""} x ${params.quantity ?? 1}`;
   const text = [
     `Hi ACOM! Confirming my order:`,
     `Order ID: ${params.orderId}`,
-    `Item: ${params.productTitle} x ${params.quantity}`,
+    itemsLine,
     `Total: ₹${params.totalInr} (${params.paymentLabel})`,
     `Name: ${params.customerName}, ${params.city} - ${params.pincode}`,
   ].join("\n");

@@ -22,7 +22,7 @@ describe("dropship checkout helpers", () => {
       pincode: "500001",
     });
     assert.equal(valid.ok, true);
-    if (valid.ok) assert.equal(valid.totalInr, 1598);
+    if (valid.ok) assert.equal(valid.totalInr, 1658);
 
     const tampered = validateDropshipOrder({
       productSlug: "electric-neck-pulse-massager-3in1",
@@ -48,6 +48,28 @@ describe("dropship checkout helpers", () => {
     assert.equal(verifyRazorpaySignature(orderId, payId, sig, secret), true);
     assert.equal(verifyRazorpaySignature(orderId, payId, "0".repeat(64), secret), false);
     assert.equal(verifyRazorpaySignature(orderId, "pay_TAMPER", sig, secret), false);
+  });
+
+  it("computes multi-item server-authoritative total and rejects tampering", () => {
+    const multi = validateDropshipOrder({
+      items: [
+        { productSlug: "electric-neck-pulse-massager-3in1", quantity: 1 }, // 799
+        { productSlug: "portable-mini-car-vacuum-cleaner", quantity: 2 }, // 1798
+      ],
+      paymentMethod: "COD",
+      customerName: "Prem Kumar",
+      phone: "9876543210",
+      addressLine1: "123 MG Road",
+      city: "Hyderabad",
+      state: "Telangana",
+      pincode: "500001",
+    });
+    assert.equal(multi.ok, true);
+    if (multi.ok) {
+      assert.equal(multi.lineItems.length, 2);
+      assert.equal(multi.shippingInr, 60);
+      assert.equal(multi.totalInr, 2657);
+    }
   });
 
   it("builds valid WhatsApp confirm URL", () => {

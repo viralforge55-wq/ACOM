@@ -26,7 +26,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { data, product, totalInr, orderId } = parsed;
+  const { data, product, lineItems, totalInr, orderId } = parsed;
+  const itemsSummary = lineItems.map((l) => `${l.product.title} x ${l.quantity}`).join(" | ");
+  const totalQty = lineItems.reduce((sum, l) => sum + l.quantity, 0);
 
   if (data.paymentMethod === "COD") {
     const sheetLogged = await logOrderToGoogleSheets({
@@ -34,9 +36,9 @@ export async function POST(request: NextRequest) {
       order_id: orderId,
       status: "Pending COD Confirm",
       payment_method: "COD",
-      product_slug: product.slug,
-      product_title: product.title,
-      quantity: data.quantity,
+      product_slug: lineItems.map((l) => l.product.slug).join(", "),
+      product_title: itemsSummary,
+      quantity: totalQty,
       total_inr: totalInr,
       customer_name: data.customerName,
       phone: data.phone,
@@ -46,8 +48,7 @@ export async function POST(request: NextRequest) {
 
     const whatsappUrl = buildWhatsappConfirmUrl({
       orderId,
-      productTitle: product.title,
-      quantity: data.quantity,
+      itemsSummary,
       totalInr,
       paymentLabel: "COD",
       customerName: data.customerName,
@@ -90,10 +91,10 @@ export async function POST(request: NextRequest) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        amount: totalInr * 100, // exact paise from server-authoritative INR total
+        amount: totalInr * 100,
         currency: "INR",
         receipt: orderId,
-        notes: { product_slug: product.slug, qty: String(data.quantity) },
+        notes: { product_slug: product.slug, items_count: String(lineItems.length), qty: String(totalQty) },
       }),
       cache: "no-store",
     });
@@ -112,9 +113,9 @@ export async function POST(request: NextRequest) {
       razorpay_order_id: rzpOrder.id,
       status: "PendingPayment",
       payment_method: "PREPAID_RAZORPAY",
-      product_slug: product.slug,
-      product_title: product.title,
-      quantity: data.quantity,
+      product_slug: lineItems.map((l) => l.product.slug).join(", "),
+      product_title: itemsSummary,
+      quantity: totalQty,
       total_inr: totalInr,
       customer_name: data.customerName,
       phone: data.phone,

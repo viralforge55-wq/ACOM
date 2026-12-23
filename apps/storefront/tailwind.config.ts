@@ -4,16 +4,19 @@ const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
+      },
       colors: {
-        paper: "#FAF9F6",
-        surface: "#FFFFFF",
-        pedestal: "#F3F4F2",
-        ink: "#1A1D1B",
-        muted: "#6B726E",
-        line: "#E5E5E0",
-        accent: "#2B4535",
-        "accent-hover": "#1F3528",
-        callout: "#F4F2EE",
+        paper: "#0B0D10",
+        surface: "#12151B",
+        pedestal: "#161A22",
+        ink: "#F5F5F7",
+        muted: "#A1A8B3",
+        line: "rgba(255,255,255,0.06)",
+        accent: "#F59E0B",
+        "accent-hover": "#FBBF24",
+        callout: "#151921",
       },
     },
   },

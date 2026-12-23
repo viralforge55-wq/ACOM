@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { CheckCircle2, PackageCheck, RefreshCw, ShieldCheck, Truck } from "lucide-react";
+import { AddToBagControls } from "@/components/AddToBagControls";
+import { ProductVRViewer } from "@/components/ProductVRViewer";
 import { DROPSHIP_LAUNCH_CATALOG } from "@/lib/dropship_catalog";
 
 type ShopProductPageProps = {
@@ -28,190 +31,204 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
 
   const related = DROPSHIP_LAUNCH_CATALOG.filter((p) => p.slug !== product.slug).slice(0, 3);
   const waNum = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919494026218").replace(/\D/g, "");
-  const videoReqUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(
-    `Hi ACOM! Please share a real demo video for: ${product.title} (₹${product.priceInr})`,
+  const askUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(
+    `Hi ACOM! I have a question about: ${product.title} (₹${product.priceInr})`,
   )}`;
 
   const guarantees = [
-    { title: "Cash on Delivery", sub: "Pay when parcel arrives", icon: "₹" },
-    { title: "Free Shipping", sub: "Pan-India standard delivery", icon: "→" },
-    { title: "48-Hr Replacement", sub: "With quick unboxing video", icon: "↺" },
-    { title: "Quality Checked", sub: "Inspected before dispatch", icon: "✓" },
-  ];
-
-  const steps = [
-    { step: "Order Today", desc: "No login needed — pick COD or UPI in 30 seconds." },
-    { step: "WhatsApp Confirm", desc: "We verify your address & dispatch within 24–48 hrs." },
-    { step: "Delivered (3–6 Days)", desc: "Track live updates & pay cash at your doorstep." },
+    { title: "Secure Checkout", sub: "Options at checkout", icon: ShieldCheck },
+    { title: "Tracked Shipping", sub: "Flat ₹60 per order", icon: Truck },
+    { title: "48-Hr Claim", sub: "With unboxing clip", icon: RefreshCw },
+    { title: "Quality Checked", sub: "Before dispatch", icon: CheckCircle2 },
   ];
 
   return (
-    <article className="space-y-14 pb-20 sm:pb-0">
+    <article className="space-y-14 pb-20 sm:pb-4">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="text-xs text-muted">
-        <Link href="/" className="hover:text-ink">
+      <nav aria-label="Breadcrumb" className="text-xs text-zinc-300">
+        <Link href="/" className="transition hover:text-amber-400">
           Home
         </Link>{" "}
-        <span aria-hidden="true">/</span>{" "}
-        <Link href="/#trending" className="hover:text-ink">
+        <span aria-hidden="true" className="mx-1.5 text-zinc-600">
+          /
+        </span>{" "}
+        <Link href="/#catalog" className="transition hover:text-amber-400">
           {product.category}
         </Link>{" "}
-        <span aria-hidden="true">/</span> <span className="text-ink">{product.title}</span>
+        <span aria-hidden="true" className="mx-1.5 text-zinc-600">
+          /
+        </span>{" "}
+        <span className="text-[#F8F9FA]">{product.title}</span>
       </nav>
 
-      {/* Main PDP Split Layout */}
+      {/* Main Split PDP */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-        {/* Left: Framed Gallery + Real Demo Video Card */}
-        <div className="space-y-4 lg:col-span-6">
-          <div className="overflow-hidden rounded-3xl border border-line bg-white p-6 shadow-sm">
-            <div className="flex aspect-square items-center justify-center rounded-2xl bg-white">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={product.imageUrl}
-                alt={product.title}
-                className="h-full w-full rounded-xl object-contain"
-              />
-            </div>
-          </div>
+        {/* Left: Real Exploded 3D Teardown Viewer + Box Contents */}
+        <div className="space-y-5 lg:col-span-6">
+          <ProductVRViewer
+            imageUrl={product.imageUrl}
+            explodedImageUrl={product.explodedImageUrl}
+            hotspots={product.explodedHotspots}
+            title={product.title}
+          />
 
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-pedestal px-5 py-4">
-            <div className="space-y-0.5">
-              <p className="text-xs font-semibold text-ink">See It Work in Real Life</p>
-              <p className="text-[11px] text-muted">
-                {product.videoUrl
-                  ? "Watch the real product demonstration clip."
-                  : "Request an unedited demo clip on WhatsApp before ordering."}
-              </p>
+          <div className="space-y-3 rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.38)] ring-1 ring-white/[0.04]">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-amber-400">
+              <PackageCheck className="h-4 w-4" /> Inside the Box
             </div>
-            <a
-              href={product.videoUrl || videoReqUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-accent"
-            >
-              {product.videoUrl ? "▶ Watch Demo" : "▶ Request Video"}
-            </a>
+            <ul className="space-y-2 text-xs text-zinc-200">
+              {product.inTheBox.map((item) => (
+                <li key={item} className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        {/* Right: Title, Price, Guarantees, Primary CTAs */}
+        {/* Right: Title, Price, Action & Specs */}
         <div className="space-y-6 lg:col-span-6">
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
-              <span className="rounded-full bg-accent/10 px-3 py-1 text-accent">
+              <span className="rounded-full bg-amber-500/15 px-3 py-1 text-amber-300">
                 {product.category}
               </span>
-              <span className="rounded-full border border-line bg-surface px-3 py-1 text-muted">
+              <span className="rounded-full bg-white/[0.06] px-3 py-1 text-zinc-200">
                 {product.powerSpec}
               </span>
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">
+              <span className="rounded-full bg-white/[0.06] px-3 py-1 text-zinc-100">
                 In Stock
               </span>
             </div>
 
-            <h1 className="font-serif text-3xl font-medium leading-tight tracking-tight text-ink sm:text-4xl">
+            <h1 className="text-3xl font-bold leading-tight tracking-tight text-[#F8F9FA] sm:text-4xl">
               {product.title}
             </h1>
-            <p className="text-sm leading-relaxed text-muted">{product.shortDesc}</p>
+            <p className="text-sm leading-relaxed text-zinc-300">{product.shortDesc}</p>
           </div>
 
-          {/* Pricing & Primary Action Card */}
-          <div className="space-y-5 rounded-3xl border border-line bg-surface p-6 shadow-sm">
-            <div className="flex items-baseline justify-between gap-4 border-b border-line pb-4">
+          <div className="space-y-5 rounded-3xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-6 shadow-[0_22px_50px_rgba(0,0,0,0.48)] ring-1 ring-white/[0.04]">
+            <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.07] pb-4">
               <div>
-                <p className="text-3xl font-semibold tabular-nums text-ink">₹{product.priceInr}</p>
-                <p className="mt-0.5 text-xs text-muted">
-                  Inclusive of free pan-India shipping · Zero hidden charges
+                <p className="text-3xl font-bold tabular-nums text-amber-400">
+                  ₹{product.priceInr.toLocaleString("en-IN")}
+                </p>
+                <p className="mt-0.5 text-xs text-zinc-300">
+                  Flat ₹60 delivery per order · Zero hidden charges
                 </p>
               </div>
-              <span className="rounded-full bg-pedestal px-3 py-1 text-[11px] font-semibold text-ink">
-                COD Ready
+              <span className="rounded-full bg-amber-500/15 px-3 py-1 text-[11px] font-semibold text-amber-300">
+                ₹60 Shipping
               </span>
             </div>
 
             <div className="space-y-3">
-              <Link
-                href={`/order?product=${encodeURIComponent(product.slug)}`}
-                className="block w-full rounded-full bg-accent px-6 py-4 text-center text-sm font-semibold text-white transition hover:bg-accent-hover"
-              >
-                Order Now — Cash on Delivery (₹{product.priceInr})
-              </Link>
+              <AddToBagControls slug={product.slug} priceInr={product.priceInr} />
               <a
-                href={videoReqUrl}
+                href={askUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full rounded-full border border-line bg-surface px-6 py-3 text-center text-xs font-semibold text-ink transition hover:border-ink/40"
+                className="block w-full text-center text-xs font-medium text-zinc-400 underline underline-offset-4 transition hover:text-amber-300"
               >
                 Ask a Question on WhatsApp
               </a>
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-1">
-              {guarantees.map((g) => (
-                <div key={g.title} className="flex items-start gap-2.5 rounded-xl bg-pedestal p-3">
-                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface text-xs font-semibold text-accent">
-                    {g.icon}
-                  </span>
-                  <div>
-                    <p className="text-xs font-semibold text-ink">{g.title}</p>
-                    <p className="text-[11px] text-muted">{g.sub}</p>
+              {guarantees.map((g) => {
+                const Icon = g.icon;
+                return (
+                  <div
+                    key={g.title}
+                    className="flex items-start gap-2.5 rounded-xl bg-[#0B0D10]/70 p-3 ring-1 ring-white/[0.04]"
+                  >
+                    <Icon className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                    <div>
+                      <p className="text-xs font-semibold text-[#F8F9FA]">{g.title}</p>
+                      <p className="text-[11px] text-zinc-300">{g.sub}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
-          {/* Specifications Table */}
-          <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-            <div className="border-b border-line bg-pedestal/60 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-muted">
+          {/* Specs Table (no fixed delivery timeline) */}
+          <div className="overflow-hidden rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] shadow-[0_16px_38px_rgba(0,0,0,0.4)] ring-1 ring-white/[0.04]">
+            <div className="border-b border-white/[0.06] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400">
               Key Specifications
             </div>
-            <dl className="divide-y divide-line text-sm">
+            <dl className="divide-y divide-white/[0.05] text-sm">
               <div className="flex justify-between gap-4 px-5 py-3">
-                <dt className="text-muted">Category</dt>
-                <dd className="font-medium text-ink">{product.category}</dd>
+                <dt className="text-zinc-300">Category</dt>
+                <dd className="font-medium text-[#F8F9FA]">{product.category}</dd>
               </div>
               <div className="flex justify-between gap-4 px-5 py-3">
-                <dt className="text-muted">Highlight</dt>
-                <dd className="font-medium text-ink">{product.subtitle}</dd>
+                <dt className="text-zinc-300">Highlight</dt>
+                <dd className="font-medium text-[#F8F9FA]">{product.subtitle}</dd>
               </div>
               <div className="flex justify-between gap-4 px-5 py-3">
-                <dt className="text-muted">Power Type</dt>
-                <dd className="font-medium text-ink">{product.powerSpec}</dd>
+                <dt className="text-zinc-300">Power Type</dt>
+                <dd className="font-medium text-[#F8F9FA]">{product.powerSpec}</dd>
               </div>
               <div className="flex justify-between gap-4 px-5 py-3">
-                <dt className="text-muted">Best For</dt>
-                <dd className="font-medium text-ink">{product.bestFor}</dd>
+                <dt className="text-zinc-300">Best For</dt>
+                <dd className="font-medium text-[#F8F9FA]">{product.bestFor}</dd>
               </div>
               <div className="flex justify-between gap-4 px-5 py-3">
-                <dt className="text-muted">Delivery</dt>
-                <dd className="font-medium text-accent">Free (3–6 Business Days)</dd>
+                <dt className="text-zinc-300">Dimensions</dt>
+                <dd className="font-medium text-[#F8F9FA]">{product.dimensions}</dd>
               </div>
               <div className="flex justify-between gap-4 px-5 py-3">
-                <dt className="text-muted">Payment</dt>
-                <dd className="font-medium text-ink">COD or UPI / Card</dd>
+                <dt className="text-zinc-300">Weight</dt>
+                <dd className="font-medium text-[#F8F9FA]">{product.weight}</dd>
+              </div>
+              <div className="flex justify-between gap-4 px-5 py-3">
+                <dt className="text-zinc-300">Delivery</dt>
+                <dd className="text-right font-medium text-amber-400">
+                  Depends on location &amp; courier
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4 px-5 py-3">
+                <dt className="text-zinc-300">Payment</dt>
+                <dd className="font-medium text-[#F8F9FA]">Options shown at checkout</dd>
               </div>
             </dl>
           </div>
         </div>
       </div>
 
-      {/* How Ordering Works */}
-      <section className="rounded-3xl border border-line bg-surface p-6 sm:p-10">
-        <div className="mb-6 space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-            Simple &amp; Safe
+      {/* Visual Real-World Use Gallery (Real Supplier In-Use Photos) */}
+      <section className="space-y-6">
+        <div className="space-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">
+            Real-World Use Cases
           </p>
-          <h2 className="font-serif text-2xl font-medium text-ink">How Your Order Arrives</h2>
+          <h2 className="text-2xl font-bold text-[#F8F9FA]">See Where &amp; How It&rsquo;s Used</h2>
         </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-          {steps.map((s, idx) => (
-            <div key={s.step} className="space-y-2 rounded-2xl bg-pedestal p-5">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-semibold text-white">
-                {idx + 1}
-              </span>
-              <h3 className="font-serif text-lg font-medium text-ink">{s.step}</h3>
-              <p className="text-xs leading-relaxed text-muted">{s.desc}</p>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {product.useGallery.map((item) => (
+            <div
+              key={item.caption}
+              className="group overflow-hidden rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] shadow-[0_18px_45px_rgba(0,0,0,0.45)] ring-1 ring-white/[0.04] transition hover:-translate-y-1 hover:ring-amber-500/30"
+            >
+              <div className="relative aspect-square w-full overflow-hidden bg-[#0F1217]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.imageUrl}
+                  alt={`${product.title} — ${item.caption}`}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#11141A]/70 via-transparent to-transparent"
+                />
+              </div>
+              <div className="space-y-1.5 p-5">
+                <h3 className="text-sm font-semibold text-[#F8F9FA]">{item.caption}</h3>
+                <p className="text-xs leading-relaxed text-zinc-300">{item.detail}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -220,49 +237,55 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
       {/* Related Products */}
       <section className="space-y-5">
         <div className="flex items-end justify-between">
-          <h2 className="font-serif text-2xl font-medium text-ink">You May Also Like</h2>
-          <Link href="/#trending" className="text-xs font-semibold text-accent underline">
+          <h2 className="text-2xl font-bold text-[#F8F9FA]">More From ACOM</h2>
+          <Link href="/#catalog" className="text-xs font-semibold text-amber-400 hover:underline">
             View All →
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           {related.map((item) => (
             <Link
               key={item.slug}
               href={`/shop/${item.slug}`}
-              className="group flex flex-col justify-between rounded-2xl border border-line bg-surface p-4 transition hover:shadow-md"
+              className="group flex flex-col justify-between rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.4)] ring-1 ring-white/[0.04] transition hover:-translate-y-1 hover:ring-amber-500/35"
             >
-              <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-white p-3">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#0F1217]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.imageUrl}
                   alt={item.title}
-                  className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0D10]/40 via-transparent to-transparent"
                 />
               </div>
-              <div className="mt-3 space-y-1">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+              <div className="mt-4 space-y-1">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-300">
                   {item.category}
                 </p>
-                <p className="font-serif text-base font-medium text-ink">{item.title}</p>
-                <p className="text-sm font-semibold tabular-nums text-accent">₹{item.priceInr}</p>
+                <p className="text-sm font-semibold text-[#F8F9FA]">{item.title}</p>
+                <p className="text-base font-bold tabular-nums text-amber-400">
+                  ₹{item.priceInr.toLocaleString("en-IN")}
+                </p>
               </div>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* Sticky Mobile Bottom CTA Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:hidden">
+      {/* Sticky Mobile Bottom CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-white/[0.06] bg-[#0B0D10]/95 px-4 py-3 backdrop-blur-xl sm:hidden">
         <div>
-          <p className="text-[10px] uppercase tracking-wide text-muted">Free Delivery · COD</p>
-          <p className="text-lg font-semibold tabular-nums text-ink">₹{product.priceInr}</p>
+          <p className="text-[10px] uppercase tracking-wide text-zinc-300">+ ₹60 Delivery</p>
+          <p className="text-lg font-bold tabular-nums text-amber-400">₹{product.priceInr}</p>
         </div>
         <Link
           href={`/order?product=${encodeURIComponent(product.slug)}`}
-          className="rounded-full bg-accent px-6 py-2.5 text-xs font-semibold text-white"
+          className="rounded-full bg-amber-500 px-6 py-2.5 text-xs font-semibold text-[#0B0D10]"
         >
-          Order Now
+          Buy Now
         </Link>
       </div>
     </article>

@@ -1,13 +1,19 @@
 "use client";
 
 import Script from "next/script";
-import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { CheckCircle2, Lock, Plus, Trash2 } from "lucide-react";
+import { useCart } from "@/components/CartContext";
+import { ThermalReceipt } from "@/components/ThermalReceipt";
 import { DROPSHIP_LAUNCH_CATALOG } from "@/lib/dropship_catalog";
 
 type OrderResult = {
   orderId: string;
   status: string;
-  totalInr?: number;
+  totalInr: number;
+  items: Array<{ title: string; unitPriceInr: number; quantity: number }>;
+  shippingInr: number;
   whatsappUrl?: string;
 };
 
@@ -18,34 +24,72 @@ declare global {
 }
 
 export default function OrderPage() {
-  const [selectedSlug, setSelectedSlug] = useState(DROPSHIP_LAUNCH_CATALOG[0]?.slug ?? "");
-  const [quantity, setQuantity] = useState(1);
+  const { items, hydrated, addItem, setItemQty, removeItem, clearCart } = useCart();
   const [paymentMethod, setPaymentMethod] = useState<"COD" | "PREPAID_RAZORPAY">("COD");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<OrderResult | null>(null);
 
+  // If navigated via `/order?product=<slug>`, ADD to existing bag (never overwrite!)
   useEffect(() => {
+    if (!hydrated) return;
     const slug = new URLSearchParams(window.location.search).get("product");
     if (slug && DROPSHIP_LAUNCH_CATALOG.some((p) => p.slug === slug)) {
-      setSelectedSlug(slug);
+      if (!items.some((i) => i.slug === slug)) {
+        addItem(slug, 1);
+      }
+      // Strip query param cleanly so reloads don't re-add deleted items
+      window.history.replaceState({}, "", "/order");
     }
-  }, []);
+  }, [hydrated, addItem, items]);
 
-  const activeProduct =
-    DROPSHIP_LAUNCH_CATALOG.find((p) => p.slug === selectedSlug) ?? DROPSHIP_LAUNCH_CATALOG[0];
-  const totalInr = (activeProduct?.priceInr ?? 0) * quantity;
-  const waNum = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919494026218").replace(/\D/g, "");
+  const bagLines = useMemo(() => {
+    return items
+      .map((entry) => {
+        const product = DROPSHIP_LAUNCH_CATALOG.find((p) => p.slug === entry.slug);
+        if (!product) return null;
+        return { product, quantity: entry.quantity };
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+  }, [items]);
+
+  const receiptItems = useMemo(
+    () =>
+      bagLines.map((l) => ({
+        title: l.product.title,
+        unitPriceInr: l.product.priceInr,
+        quantity: l.quantity,
+      })),
+    [bagLines],
+  );
+
+  const subtotalInr = bagLines.reduce((sum, l) => sum + l.product.priceInr * l.quantity, 0);
+  const shippingInr = bagLines.reduce((max, l) => Math.max(max, l.product.shippingInr), 0);
+  const totalInr = subtotalInr + shippingInr;
+  const totalCount = bagLines.reduce((sum, l) => sum + l.quantity, 0);
+
+  const suggestions = useMemo(() => {
+    const inBag = new Set(items.map((i) => i.slug));
+    return DROPSHIP_LAUNCH_CATALOG.filter((p) => !inBag.has(p.slug));
+  }, [items]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (bagLines.length === 0) {
+      setError("Add at least one product to your bag.");
+      return;
+    }
     setBusy(true);
     setError("");
     const fd = new FormData(event.currentTarget);
 
+    const payloadItems = bagLines.map((l) => ({
+      productSlug: l.product.slug,
+      quantity: l.quantity,
+    }));
+
     const customerPayload = {
-      productSlug: selectedSlug,
-      quantity,
+      items: payloadItems,
       paymentMethod,
       customerName: String(fd.get("customerName") ?? ""),
       phone: String(fd.get("phone") ?? ""),
@@ -73,8 +117,11 @@ export default function OrderPage() {
           orderId: json.data.orderId,
           status: json.data.status,
           totalInr: json.data.totalInr,
+          items: receiptItems,
+          shippingInr,
           whatsappUrl: json.data.whatsappUrl,
         });
+        clearCart();
         return;
       }
 
@@ -84,12 +131,14 @@ export default function OrderPage() {
         return;
       }
 
+      const snapshotItems = receiptItems;
+      const snapshotShipping = shippingInr;
       const instance = new window.Razorpay({
         key: rzp.keyId,
         amount: rzp.amountPaise,
         currency: rzp.currency,
         name: "ACOM Store",
-        description: `${activeProduct.title} × ${quantity}`,
+        description: `${totalCount} item(s)`,
         order_id: rzp.orderId,
         prefill: {
           name: customerPayload.customerName,
@@ -106,8 +155,7 @@ export default function OrderPage() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               orderId: json.data.orderId,
-              productSlug: selectedSlug,
-              quantity,
+              items: payloadItems,
               customerName: customerPayload.customerName,
               city: customerPayload.city,
               pincode: customerPayload.pincode,
@@ -120,8 +168,11 @@ export default function OrderPage() {
               orderId: vJson.data.orderId,
               status: "PAID",
               totalInr,
+              items: snapshotItems,
+              shippingInr: snapshotShipping,
               whatsappUrl: vJson.data.whatsappUrl,
             });
+            clearCart();
           } else {
             setError(vJson.error?.message || "Payment verification failed.");
           }
@@ -135,263 +186,348 @@ export default function OrderPage() {
     }
   }
 
-  const inputClass =
-    "w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none";
+  const lineInput =
+    "w-full border-0 border-b border-white/[0.16] bg-transparent px-0 py-3 text-sm text-[#F8F9FA] placeholder:text-zinc-500 transition focus:border-amber-400 focus:outline-none";
 
   return (
     <>
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-      <div className="mx-auto max-w-5xl space-y-6">
-        {/* Step Indicator */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-              No Login Required
-            </p>
-            <h1 className="font-serif text-3xl font-medium text-ink">Express Order Checkout</h1>
+      <div className="mx-auto max-w-6xl space-y-12">
+        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
+          <h1 className="text-4xl font-extrabold uppercase tracking-[-0.04em] text-[#F8F9FA] sm:text-6xl">
+            Checkout
+          </h1>
+          <div className="flex items-center gap-3 pb-1 text-xs">
+            <span className="font-semibold text-amber-400">01 Bag ({totalCount})</span>
+            <span className="h-[1px] w-6 bg-amber-500/50" />
+            <span className={result ? "text-zinc-500" : "font-semibold text-[#F8F9FA]"}>
+              02 Details
+            </span>
+            <span className={`h-[1px] w-6 ${result ? "bg-amber-500" : "bg-white/10"}`} />
+            <span className={result ? "font-semibold text-amber-400" : "text-zinc-500"}>
+              03 Confirmed
+            </span>
           </div>
-          <div className="flex items-center gap-3 text-xs text-muted">
-            <span className="font-semibold text-accent">1. Item</span>
-            <span>→</span>
-            <span className={result ? "text-muted" : "font-semibold text-ink"}>2. Address</span>
-            <span>→</span>
-            <span className={result ? "font-semibold text-accent" : "text-muted"}>3. Confirm</span>
-          </div>
-        </div>
+        </header>
 
         {result ? (
-          <section className="mx-auto max-w-lg space-y-5 rounded-3xl border border-line bg-surface p-8 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 text-2xl text-accent">
-              ✓
+          <section className="mx-auto max-w-lg space-y-6 py-4 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/15 text-amber-400">
+              <CheckCircle2 className="h-7 w-7" />
             </div>
             <div className="space-y-1">
-              <h2 className="font-serif text-2xl font-medium text-ink">Order Confirmed</h2>
-              <p className="text-sm text-muted">
-                Order ID: <strong className="text-ink">{result.orderId}</strong>
+              <h2 className="text-2xl font-bold uppercase tracking-tight text-[#F8F9FA]">
+                Order Confirmed
+              </h2>
+              <p className="text-sm text-zinc-300">
+                Order ID: <strong className="text-amber-400">{result.orderId}</strong>
               </p>
             </div>
-            <div className="rounded-2xl bg-pedestal p-4 text-sm text-ink">
-              <p>
-                Status: <strong>{result.status}</strong>
-              </p>
-              {result.totalInr ? (
-                <p className="mt-1">
-                  Total: <strong className="tabular-nums">₹{result.totalInr}</strong> (Free Delivery)
-                </p>
-              ) : null}
-            </div>
+            <ThermalReceipt
+              items={result.items}
+              shippingInr={result.shippingInr}
+              paymentMethod={paymentMethod}
+              orderId={result.orderId}
+            />
             {result.whatsappUrl && (
               <a
                 href={result.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
+                className="block w-full rounded-none bg-amber-500 px-6 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#0B0D10] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition hover:bg-amber-400"
               >
                 Confirm on WhatsApp →
               </a>
             )}
-            <button
-              onClick={() => setResult(null)}
-              className="text-xs font-medium text-muted underline underline-offset-2 hover:text-ink"
+            <Link
+              href="/#catalog"
+              className="inline-block text-xs font-medium text-zinc-400 underline underline-offset-4 hover:text-amber-300"
             >
-              Place another order
-            </button>
+              Continue shopping
+            </Link>
+          </section>
+        ) : bagLines.length === 0 ? (
+          <section className="rounded-3xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-12 text-center ring-1 ring-white/[0.04]">
+            <h2 className="text-2xl font-bold text-[#F8F9FA]">Your shopping bag is empty</h2>
+            <p className="mt-2 text-sm text-zinc-400">
+              Add one or more gadgets from the collection below to check out together.
+            </p>
+            <Link
+              href="/#catalog"
+              className="mt-6 inline-block rounded-full bg-amber-500 px-7 py-3 text-xs font-bold uppercase tracking-[0.14em] text-[#0B0D10] transition hover:bg-amber-400"
+            >
+              Browse Collection
+            </Link>
           </section>
         ) : (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            {/* Left: Visual Product Pedestal + Demo Video Slot */}
-            <section className="space-y-4 lg:col-span-6">
-              <div className="relative overflow-hidden rounded-3xl bg-pedestal p-8">
-                <div className="absolute left-5 top-5 flex gap-2">
-                  <span className="rounded-full bg-surface px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-accent">
-                    Free Delivery
-                  </span>
-                  <span className="rounded-full bg-surface px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-ink">
-                    COD Available
-                  </span>
-                </div>
-
-                {activeProduct?.videoUrl ? (
-                  <a
-                    href={activeProduct.videoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="absolute right-5 top-5 rounded-full bg-ink px-3 py-1 text-[10px] font-semibold text-white"
-                  >
-                    ▶ Watch Demo
-                  </a>
-                ) : (
-                  <a
-                    href={`https://wa.me/${waNum}?text=${encodeURIComponent(`Hi ACOM! Please send the demo video for: ${activeProduct?.title ?? ""}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="absolute right-5 top-5 rounded-full bg-surface px-3 py-1 text-[10px] font-semibold text-ink hover:bg-accent hover:text-white"
-                  >
-                    ▶ Demo on WhatsApp
-                  </a>
-                )}
-
-                <div className="mt-6 flex aspect-square items-center justify-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={activeProduct?.imageUrl}
-                    alt={activeProduct?.title}
-                    className="h-full w-full rounded-2xl object-contain mix-blend-multiply"
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-2.5 overflow-x-auto pb-1">
-                {DROPSHIP_LAUNCH_CATALOG.map((p) => (
-                  <button
-                    key={p.slug}
-                    type="button"
-                    onClick={() => setSelectedSlug(p.slug)}
-                    className={`shrink-0 rounded-xl bg-pedestal p-1.5 transition ${
-                      p.slug === selectedSlug
-                        ? "ring-2 ring-accent"
-                        : "opacity-75 hover:opacity-100"
-                    }`}
-                    title={p.title}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={p.imageUrl}
-                      alt={p.title}
-                      className="h-14 w-14 rounded-lg object-contain mix-blend-multiply"
-                    />
-                  </button>
-                ))}
-              </div>
-
-              {activeProduct && (
-                <div className="space-y-1.5 rounded-2xl border border-line bg-surface p-4 text-sm">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-accent">
-                    {activeProduct.category} · {activeProduct.powerSpec}
-                  </p>
-                  <p className="font-serif text-lg font-medium text-ink">{activeProduct.title}</p>
-                  <p className="text-xs leading-relaxed text-muted">{activeProduct.shortDesc}</p>
-                </div>
-              )}
-            </section>
-
-            {/* Right: Clean Checkout Form */}
-            <form
-              onSubmit={onSubmit}
-              className="space-y-4 rounded-3xl border border-line bg-surface p-6 lg:col-span-6 sm:p-8"
-            >
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+            {/* LEFT COLUMN: Editorial Underline Form */}
+            <form onSubmit={onSubmit} className="space-y-12 lg:col-span-7">
               {error && (
                 <p
                   role="alert"
-                  className="rounded-xl border border-red-300 bg-red-50 p-3 text-xs text-red-700"
+                  className="border-l-2 border-red-400 bg-red-950/40 px-4 py-3 text-xs text-red-200"
                 >
                   {error}
                 </p>
               )}
 
-              <div className="flex items-end justify-between border-b border-line pb-4">
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-muted">
-                    Quantity
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={5}
-                    value={quantity}
-                    onChange={(e) =>
-                      setQuantity(Math.max(1, Math.min(5, Number(e.target.value) || 1)))
-                    }
-                    className="mt-1 w-20 rounded-xl border border-line bg-pedestal px-3 py-2 text-center text-sm font-semibold text-ink"
-                  />
+              <div className="space-y-6">
+                <h2 className="text-xl font-semibold tracking-tight text-[#F8F9FA]">
+                  Information
+                </h2>
+                <div className="space-y-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                    Personal Information
+                  </p>
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <input name="customerName" required placeholder="Full Name" className={lineInput} />
+                    <input name="phone" required placeholder="10-digit Mobile (WhatsApp)" className={lineInput} />
+                  </div>
+                  <input name="email" type="email" placeholder="Email Address (optional)" className={lineInput} />
                 </div>
-                <div className="text-right">
-                  <p className="text-[11px] uppercase tracking-wide text-muted">Total Payable</p>
-                  <p className="text-3xl font-semibold tabular-nums text-ink">₹{totalInr}</p>
+
+                <div className="space-y-4 pt-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                    Shipping Information
+                  </p>
+                  <input name="addressLine1" required placeholder="House / Street / Landmark" className={lineInput} />
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                    <input name="city" required placeholder="City" className={lineInput} />
+                    <input name="state" required placeholder="State" className={lineInput} />
+                    <input name="pincode" required placeholder="PIN Code" maxLength={6} className={lineInput} />
+                  </div>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <span className="block text-xs font-semibold uppercase tracking-wide text-muted">
-                  Payment Method
-                </span>
-                <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="space-y-4">
+                <h2 className="text-xl font-semibold tracking-tight text-[#F8F9FA]">Delivery</h2>
+                <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                  <div className="flex items-center justify-between gap-4 py-4">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full border border-amber-400">
+                        <span className="h-2 w-2 rounded-full bg-amber-400" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-medium text-[#F8F9FA]">Standard Delivery</p>
+                        <p className="text-xs text-zinc-400">
+                          Tracked Shadowfax shipping · varies by location
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-sm font-semibold text-amber-400">
+                      {shippingInr === 0 ? "Free" : `₹${shippingInr}`}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <h2 className="text-xl font-semibold tracking-tight text-[#F8F9FA]">Payment</h2>
+                <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("COD")}
-                    className={`rounded-xl border p-3.5 text-left transition ${
-                      paymentMethod === "COD"
-                        ? "border-accent bg-accent/5 font-semibold text-ink"
-                        : "border-line text-muted hover:border-ink/30"
-                    }`}
+                    className="flex w-full items-center justify-between gap-4 py-4 text-left transition hover:bg-white/[0.02]"
                   >
-                    <p className="font-semibold text-ink">Cash on Delivery</p>
-                    <p className="mt-0.5 text-[11px] text-muted">Pay at doorstep</p>
+                    <div className="flex items-center gap-3">
+                      <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${paymentMethod === "COD" ? "border-amber-400" : "border-zinc-600"}`}>
+                        {paymentMethod === "COD" && <span className="h-2 w-2 rounded-full bg-amber-400" />}
+                      </span>
+                      <div>
+                        <p className="text-sm font-medium text-[#F8F9FA]">Cash on Delivery (COD)</p>
+                        <p className="text-xs text-zinc-400">Pay exact amount upon delivery</p>
+                      </div>
+                    </div>
+                    <span className="text-xs font-semibold text-zinc-300">₹{totalInr.toLocaleString("en-IN")}</span>
                   </button>
+
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("PREPAID_RAZORPAY")}
-                    className={`rounded-xl border p-3.5 text-left transition ${
-                      paymentMethod === "PREPAID_RAZORPAY"
-                        ? "border-accent bg-accent/5 font-semibold text-ink"
-                        : "border-line text-muted hover:border-ink/30"
-                    }`}
+                    className="flex w-full items-center justify-between gap-4 py-4 text-left transition hover:bg-white/[0.02]"
                   >
-                    <p className="font-semibold text-ink">UPI / Card</p>
-                    <p className="mt-0.5 text-[11px] text-muted">Via Razorpay</p>
+                    <div className="flex items-center gap-3">
+                      <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${paymentMethod === "PREPAID_RAZORPAY" ? "border-amber-400" : "border-zinc-600"}`}>
+                        {paymentMethod === "PREPAID_RAZORPAY" && <span className="h-2 w-2 rounded-full bg-amber-400" />}
+                      </span>
+                      <div>
+                        <p className="text-sm font-medium text-[#F8F9FA]">UPI / Card (Razorpay)</p>
+                        <p className="text-xs text-zinc-400">Instant online confirmation</p>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                      UPI · Visa · MC
+                    </span>
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-3 pt-1">
-                <input name="customerName" required placeholder="Full Name" className={inputClass} />
-                <input
-                  name="phone"
-                  required
-                  placeholder="10-digit Mobile (WhatsApp)"
-                  className={inputClass}
-                />
-                <input
-                  name="email"
-                  type="email"
-                  placeholder="Email (optional)"
-                  className={inputClass}
-                />
-                <input
-                  name="addressLine1"
-                  required
-                  placeholder="House / Street / Landmark"
-                  className={inputClass}
-                />
-                <div className="grid grid-cols-3 gap-2.5">
-                  <input name="city" required placeholder="City" className={inputClass} />
-                  <input name="state" required placeholder="State" className={inputClass} />
-                  <input
-                    name="pincode"
-                    required
-                    placeholder="PIN"
-                    maxLength={6}
-                    className={inputClass}
+              <div className="space-y-3 pt-2">
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="w-full rounded-none bg-amber-500 px-6 py-4 text-xs font-bold uppercase tracking-[0.18em] text-[#0B0D10] shadow-[0_12px_32px_rgba(245,158,11,0.3)] transition hover:bg-amber-400 disabled:opacity-50"
+                >
+                  {busy
+                    ? "Processing…"
+                    : paymentMethod === "COD"
+                      ? `Place COD Order — ₹${totalInr.toLocaleString("en-IN")}`
+                      : `Pay & Place Order — ₹${totalInr.toLocaleString("en-IN")}`}
+                </button>
+                <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
+                  <Lock className="h-3 w-3 text-amber-400" />
+                  Zero hidden fees · Secure checkout · No account needed
+                </p>
+              </div>
+            </form>
+
+            {/* RIGHT COLUMN: Multi-Item Shopping Bag + Live POS Thermal Receipt */}
+            <aside className="space-y-8 lg:col-span-5">
+              <div className="space-y-5">
+                <div className="flex items-baseline justify-between border-b border-white/[0.08] pb-3">
+                  <h2 className="text-xl font-semibold tracking-tight text-[#F8F9FA]">
+                    Shopping Bag ({totalCount})
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={clearCart}
+                    className="text-[11px] font-medium text-zinc-400 transition hover:text-amber-300"
+                  >
+                    Clear all
+                  </button>
+                </div>
+
+                {/* All Added Items */}
+                <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
+                  {bagLines.map(({ product, quantity }) => (
+                    <div key={product.slug} className="flex items-start gap-4 py-4">
+                      <Link
+                        href={`/shop/${product.slug}`}
+                        className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#13161B] ring-1 ring-white/[0.06]"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={product.imageUrl}
+                          alt={product.title}
+                          className="h-full w-full object-cover"
+                        />
+                      </Link>
+                      <div className="flex flex-1 flex-col gap-1.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <Link
+                            href={`/shop/${product.slug}`}
+                            className="text-xs font-semibold leading-snug text-[#F8F9FA] hover:text-amber-300"
+                          >
+                            {product.title}
+                          </Link>
+                          <span className="shrink-0 text-xs font-bold tabular-nums text-amber-400">
+                            ₹{(product.priceInr * quantity).toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-zinc-400">
+                          {product.category} · ₹{product.priceInr} each
+                        </p>
+                        <div className="flex items-center justify-between pt-1">
+                          <div className="inline-flex items-center border border-white/[0.14] text-xs">
+                            <button
+                              type="button"
+                              onClick={() => setItemQty(product.slug, quantity - 1)}
+                              className="px-2 py-0.5 text-zinc-200 transition hover:bg-white/[0.06]"
+                              aria-label="Decrease quantity"
+                            >
+                              −
+                            </button>
+                            <span className="min-w-[26px] text-center font-semibold tabular-nums text-[#F8F9FA]">
+                              {quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setItemQty(product.slug, quantity + 1)}
+                              className="px-2 py-0.5 text-zinc-200 transition hover:bg-white/[0.06]"
+                              aria-label="Increase quantity"
+                            >
+                              +
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeItem(product.slug)}
+                            className="inline-flex items-center gap-1 text-[11px] text-zinc-400 transition hover:text-red-300"
+                          >
+                            <Trash2 className="h-3 w-3" /> Remove
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Live Multi-Item Handheld POS Thermal Receipt */}
+                <div className="pt-2">
+                  <ThermalReceipt
+                    items={receiptItems}
+                    shippingInr={shippingInr}
+                    paymentMethod={paymentMethod}
                   />
                 </div>
               </div>
-
-              <button
-                type="submit"
-                disabled={busy}
-                className="w-full rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-accent-hover disabled:opacity-50"
-              >
-                {busy
-                  ? "Processing..."
-                  : paymentMethod === "COD"
-                    ? `Place COD Order — ₹${totalInr}`
-                    : `Pay ₹${totalInr} with Razorpay`}
-              </button>
-              <p className="text-center text-[11px] text-muted">
-                Quality checked before dispatch · No hidden shipping charges
-              </p>
-            </form>
+            </aside>
           </div>
+        )}
+
+        {/* Below Checkout: Quick-Add More Products */}
+        {suggestions.length > 0 && (
+          <section className="space-y-5 border-t border-white/[0.08] pt-10">
+            <div className="flex items-end justify-between">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">
+                  Add More To Your Order
+                </p>
+                <h2 className="mt-1 text-xl font-bold text-[#F8F9FA]">You May Also Like</h2>
+              </div>
+              <Link href="/#catalog" className="text-xs font-semibold text-amber-400 hover:underline">
+                View All →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {suggestions.map((item) => (
+                <div
+                  key={item.slug}
+                  className="group flex flex-col justify-between rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.4)] ring-1 ring-white/[0.04] transition hover:ring-amber-500/35"
+                >
+                  <Link href={`/shop/${item.slug}`} className="block">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#0F1217]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                      {item.category}
+                    </p>
+                    <p className="mt-1 text-xs font-semibold leading-snug text-[#F8F9FA]">
+                      {item.title}
+                    </p>
+                  </Link>
+                  <div className="mt-3 flex items-center justify-between">
+                    <span className="text-sm font-bold tabular-nums text-amber-400">
+                      ₹{item.priceInr.toLocaleString("en-IN")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => addItem(item.slug, 1)}
+                      className="inline-flex items-center gap-1 rounded-full bg-white/[0.07] px-3 py-1.5 text-[11px] font-semibold text-zinc-100 ring-1 ring-white/[0.1] transition hover:bg-amber-500 hover:text-[#0B0D10]"
+                    >
+                      <Plus className="h-3 w-3" /> Add
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
         )}
       </div>
     </>

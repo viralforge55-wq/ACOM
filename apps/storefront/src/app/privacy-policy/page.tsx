@@ -8,21 +8,21 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <article className="mx-auto max-w-3xl space-y-6">
-      <header className="space-y-2 rounded-3xl bg-pedestal p-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+      <header className="space-y-2 rounded-3xl bg-gradient-to-br from-[#181C24] via-[#12151B] to-[#0D1015] p-8 shadow-[0_22px_50px_rgba(0,0,0,0.48)] ring-1 ring-white/[0.04]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">
           Policies &amp; Trust
         </p>
-        <h1 className="font-serif text-3xl font-medium text-ink">Privacy Policy</h1>
+        <h1 className="text-3xl font-bold text-[#F8F9FA]">Privacy Policy</h1>
       </header>
 
-      <div className="space-y-6 rounded-2xl border border-line bg-surface p-6 text-sm leading-relaxed text-muted sm:p-8">
-        <p className="text-ink">
+      <div className="space-y-6 rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-6 text-sm leading-relaxed text-zinc-300 shadow-[0_16px_40px_rgba(0,0,0,0.4)] ring-1 ring-white/[0.04] sm:p-8">
+        <p className="text-[#F8F9FA]">
           ACOM follows strict data minimization. You can browse our entire catalog without creating
           an account.
         </p>
 
         <section className="space-y-2">
-          <h2 className="font-serif text-xl font-medium text-ink">Direct COD / Prepaid Orders</h2>
+          <h2 className="text-lg font-semibold text-[#F8F9FA]">Direct COD / Prepaid Orders</h2>
           <p>
             When you place a direct order, we collect only your name, delivery address, mobile
             number (for delivery &amp; WhatsApp confirmation), and optional email address solely to
@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-serif text-xl font-medium text-ink">Affiliate Click Analytics</h2>
+          <h2 className="text-lg font-semibold text-[#F8F9FA]">Affiliate Click Analytics</h2>
           <ul className="list-disc space-y-1.5 pl-5">
             <li>Random anonymous session identifier (not a device fingerprint).</li>
             <li>Product clicked, timestamp, coarse browser family, and allowlisted referral source.</li>
@@ -41,7 +41,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-serif text-xl font-medium text-ink">External Merchants</h2>
+          <h2 className="text-lg font-semibold text-[#F8F9FA]">External Merchants</h2>
           <p>
             When clicking an Amazon.in affiliate link, Amazon&rsquo;s own privacy policy governs
             your visit and purchase.
