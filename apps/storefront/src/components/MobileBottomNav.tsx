@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LayoutGrid, MessageCircle, ShoppingBag } from "lucide-react";
+import { Home, LayoutGrid, ShoppingBag, User } from "lucide-react";
+import { useAuth } from "@/components/AuthContext";
 import { useCart } from "@/components/CartContext";
 
 /**
@@ -12,11 +13,12 @@ import { useCart } from "@/components/CartContext";
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { totalCount } = useCart();
-  const waNum = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919494026218").replace(/\D/g, "");
+  const { user } = useAuth();
 
   const isHome = pathname === "/";
   const isShop = pathname?.startsWith("/shop/");
   const isBag = pathname === "/order";
+  const isAccount = pathname === "/login" || pathname === "/account";
 
   const itemCls = (active: boolean) =>
     `relative flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold transition ${
@@ -60,17 +62,13 @@ export function MobileBottomNav() {
           <span>Bag</span>
         </Link>
 
-        <a
-          href={`https://wa.me/${waNum}?text=${encodeURIComponent(
-            "Hi ACOM! I need help with a product or order.",
-          )}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={itemCls(false)}
-        >
-          <MessageCircle className="h-5 w-5" />
-          <span>Help</span>
-        </a>
+        <Link href={user ? "/account" : "/login"} className={itemCls(isAccount)}>
+          {isAccount && (
+            <span className="absolute top-0 h-[2px] w-8 rounded-full bg-amber-400 shadow-[0_0_8px_#F59E0B]" />
+          )}
+          <User className="h-5 w-5" />
+          <span>{user ? "Account" : "Sign In"}</span>
+        </Link>
       </div>
     </nav>
   );

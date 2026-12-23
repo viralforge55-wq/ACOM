@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, User } from "lucide-react";
+import { useAuth } from "@/components/AuthContext";
 import { useCart } from "@/components/CartContext";
 
 export function Header() {
   const pathname = usePathname();
   const { totalCount } = useCart();
+  const { user } = useAuth();
   const [scrollP, setScrollP] = useState(0);
 
   useEffect(() => {
@@ -50,17 +52,31 @@ export function Header() {
           </Link>
         </nav>
 
-        <Link
-          href="/order"
-          className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
-            pathname === "/order"
-              ? "border-amber-400 bg-amber-500 text-black shadow-[0_0_20px_rgba(245,158,11,0.4)]"
-              : "border-amber-500/80 text-amber-400 hover:bg-amber-500 hover:text-black hover:shadow-[0_0_20px_rgba(245,158,11,0.4)]"
-          }`}
-        >
-          <ShoppingBag className="h-3.5 w-3.5" />
-          <span>{totalCount > 0 ? `Bag (${totalCount})` : "Bag"}</span>
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <Link
+            href={user ? "/account" : "/login"}
+            className={`hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition sm:inline-flex ${
+              pathname === "/login" || pathname === "/account"
+                ? "bg-white/[0.1] text-amber-300"
+                : "text-zinc-300 hover:text-white"
+            }`}
+          >
+            <User className="h-3.5 w-3.5" />
+            <span>{user ? "Account" : "Sign In"}</span>
+          </Link>
+
+          <Link
+            href="/order"
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+              pathname === "/order"
+                ? "border-amber-400 bg-amber-500 text-black shadow-[0_0_20px_rgba(245,158,11,0.4)]"
+                : "border-amber-500/80 text-amber-400 hover:bg-amber-500 hover:text-black hover:shadow-[0_0_20px_rgba(245,158,11,0.4)]"
+            }`}
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            <span>{totalCount > 0 ? `Bag (${totalCount})` : "Bag"}</span>
+          </Link>
+        </div>
       </div>
 
       {/* Moving Amber Top Scroll Progress Hairline */}
