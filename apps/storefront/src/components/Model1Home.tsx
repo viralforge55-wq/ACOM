@@ -184,9 +184,9 @@ export function Model1Home({ products }: Props) {
         </div>
       </section>
 
-      {/* 2 + 3 Soft-Layered Bento Grid */}
-      <section id="catalog" className="space-y-5 lg:pl-8">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      {/* Compact 2-Column Mobile / 2+3 Desktop Bento Grid */}
+      <section id="catalog" className="space-y-4 lg:pl-8">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5">
           {row1.map((p, idx) => {
             const isActive = activeCard === idx;
             return (
@@ -194,40 +194,40 @@ export function Model1Home({ products }: Props) {
                 key={p.slug}
                 href={`/shop/${p.slug}`}
                 onMouseEnter={() => setActiveCard(idx)}
-                className={`m1-card amber-spot relative flex min-h-[196px] items-center justify-between gap-5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#171B23] via-[#13161C] to-[#0F1217] p-6 shadow-[0_18px_45px_rgba(0,0,0,0.45)] transition duration-300 hover:-translate-y-1 ${
+                className={`m1-card amber-spot relative flex flex-col-reverse justify-between gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-[#171B23] via-[#13161C] to-[#0F1217] p-3.5 shadow-[0_18px_45px_rgba(0,0,0,0.45)] transition duration-300 hover:-translate-y-1 sm:min-h-[196px] sm:flex-row sm:items-center sm:gap-5 sm:p-6 ${
                   isActive
                     ? "ring-1 ring-amber-500/45 shadow-[0_22px_50px_rgba(0,0,0,0.55),0_0_28px_rgba(245,158,11,0.12)]"
                     : "ring-1 ring-white/[0.04] hover:ring-amber-500/30"
                 }`}
               >
-                <div className="relative z-10 flex h-full flex-col justify-between">
+                <div className="relative z-10 flex flex-1 flex-col justify-between">
                   <div>
-                    <h2 className="text-lg font-semibold leading-snug text-[#F8F9FA]">
+                    <h2 className="line-clamp-2 text-sm font-semibold leading-snug text-[#F8F9FA] sm:text-lg">
                       {p.title
                         .split("—")[0]
                         .replace("3-in-1 Wireless Portable ", "")
                         .replace("Portable ", "")}
                     </h2>
-                    <p className="mt-1.5 text-xs text-zinc-300">{p.subtitle}</p>
+                    <p className="mt-0.5 hidden text-xs text-zinc-300 sm:block">{p.subtitle}</p>
                   </div>
-                  <div className="mt-8 flex items-center gap-3">
-                    <p className="text-2xl font-bold tabular-nums text-amber-400">
+                  <div className="mt-3 flex items-center justify-between gap-2 sm:mt-8 sm:justify-start sm:gap-3">
+                    <p className="text-base font-bold tabular-nums text-amber-400 sm:text-2xl">
                       ₹{p.priceInr}
                     </p>
                     <button
                       type="button"
                       onClick={(e) => quickAdd(e, p.slug)}
-                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                      className={`rounded-full px-2.5 py-1 text-[10px] font-semibold transition sm:px-3 sm:text-[11px] ${
                         justAdded === p.slug
                           ? "bg-amber-500 text-[#0B0D10]"
-                          : "bg-white/[0.07] text-zinc-200 ring-1 ring-white/[0.1] hover:bg-amber-500 hover:text-[#0B0D10]"
+                          : "bg-white/[0.08] text-zinc-100 ring-1 ring-white/[0.1] hover:bg-amber-500 hover:text-[#0B0D10]"
                       }`}
                     >
-                      {justAdded === p.slug ? "Added ✓" : "+ Add"}
+                      {justAdded === p.slug ? "✓" : "+ Add"}
                     </button>
                   </div>
                 </div>
-                <div className="relative z-10 h-32 w-32 shrink-0 overflow-hidden rounded-2xl bg-[#0F1217] shadow-[0_10px_28px_rgba(0,0,0,0.45)] ring-1 ring-white/[0.06] sm:h-36 sm:w-36">
+                <div className="relative z-10 aspect-square w-full shrink-0 overflow-hidden rounded-xl bg-[#0F1217] shadow-[0_10px_28px_rgba(0,0,0,0.45)] ring-1 ring-white/[0.06] sm:h-36 sm:w-36 sm:rounded-2xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={p.imageUrl}
@@ -236,7 +236,7 @@ export function Model1Home({ products }: Props) {
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-tr from-[#0B0D10]/35 via-transparent to-transparent"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#0B0D10]/35 via-transparent to-transparent"
                   />
                 </div>
               </Link>
@@ -244,7 +244,7 @@ export function Model1Home({ products }: Props) {
           })}
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {row2.map((p, idx) => {
             const cardIndex = idx + 2;
             const isActive = activeCard === cardIndex;
@@ -253,22 +253,22 @@ export function Model1Home({ products }: Props) {
                 key={p.slug}
                 href={`/shop/${p.slug}`}
                 onMouseEnter={() => setActiveCard(cardIndex)}
-                className={`m1-card amber-spot relative flex min-h-[184px] items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-[#171B23] via-[#13161C] to-[#0F1217] p-5 shadow-[0_16px_40px_rgba(0,0,0,0.42)] transition duration-300 hover:-translate-y-1 ${
+                className={`m1-card amber-spot relative flex flex-col-reverse justify-between gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-[#171B23] via-[#13161C] to-[#0F1217] p-3.5 shadow-[0_16px_40px_rgba(0,0,0,0.42)] transition duration-300 hover:-translate-y-1 sm:min-h-[184px] sm:flex-row sm:items-center sm:gap-4 sm:p-5 ${
                   isActive
                     ? "ring-1 ring-amber-500/45 shadow-[0_20px_46px_rgba(0,0,0,0.52),0_0_24px_rgba(245,158,11,0.12)]"
                     : "ring-1 ring-white/[0.04] hover:ring-amber-500/30"
                 }`}
               >
-                <div className="relative z-10 flex h-full flex-col justify-between">
-                  <h3 className="text-base font-semibold leading-snug text-[#F8F9FA]">
+                <div className="relative z-10 flex flex-1 flex-col justify-between">
+                  <h3 className="line-clamp-2 text-xs font-semibold leading-snug text-[#F8F9FA] sm:text-base">
                     {p.title
                       .split("(")[0]
                       .replace("Rechargeable ", "")
                       .replace("Portable ", "")
                       .replace(" & Garment Steamer", "")}
                   </h3>
-                  <div className="mt-8 flex items-center gap-2.5">
-                    <p className="text-xl font-bold tabular-nums text-amber-400">
+                  <div className="mt-3 flex items-center justify-between gap-2 sm:mt-8 sm:justify-start sm:gap-2.5">
+                    <p className="text-sm font-bold tabular-nums text-amber-400 sm:text-xl">
                       ₹{p.priceInr.toLocaleString("en-IN")}
                     </p>
                     <button
@@ -277,14 +277,14 @@ export function Model1Home({ products }: Props) {
                       className={`rounded-full px-2.5 py-1 text-[10px] font-semibold transition ${
                         justAdded === p.slug
                           ? "bg-amber-500 text-[#0B0D10]"
-                          : "bg-white/[0.07] text-zinc-200 ring-1 ring-white/[0.1] hover:bg-amber-500 hover:text-[#0B0D10]"
+                          : "bg-white/[0.08] text-zinc-100 ring-1 ring-white/[0.1] hover:bg-amber-500 hover:text-[#0B0D10]"
                       }`}
                     >
                       {justAdded === p.slug ? "✓" : "+ Add"}
                     </button>
                   </div>
                 </div>
-                <div className="relative z-10 h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#0F1217] shadow-[0_8px_22px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.06]">
+                <div className="relative z-10 aspect-square w-full shrink-0 overflow-hidden rounded-xl bg-[#0F1217] shadow-[0_8px_22px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.06] sm:h-24 sm:w-24">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={p.imageUrl}
@@ -293,7 +293,7 @@ export function Model1Home({ products }: Props) {
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-tr from-[#0B0D10]/35 via-transparent to-transparent"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#0B0D10]/35 via-transparent to-transparent"
                   />
                 </div>
               </Link>

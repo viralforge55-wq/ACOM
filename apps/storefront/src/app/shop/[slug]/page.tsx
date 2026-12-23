@@ -43,7 +43,7 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
   ];
 
   return (
-    <article className="space-y-14 pb-20 sm:pb-4">
+    <article className="space-y-12 pb-24 sm:space-y-14 sm:pb-4">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="text-xs text-zinc-300">
         <Link href="/" className="transition hover:text-amber-400">
@@ -207,7 +207,7 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
           </p>
           <h2 className="text-2xl font-bold text-[#F8F9FA]">See Where &amp; How It&rsquo;s Used</h2>
         </div>
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
           {product.useGallery.map((item) => (
             <div
               key={item.caption}
@@ -242,7 +242,7 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
             View All →
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
           {related.map((item) => (
             <Link
               key={item.slug}
@@ -275,8 +275,8 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
         </div>
       </section>
 
-      {/* Sticky Mobile Bottom CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-white/[0.06] bg-[#0B0D10]/95 px-4 py-3 backdrop-blur-xl sm:hidden">
+      {/* Sticky Mobile Action Bar — sits cleanly ABOVE MobileBottomNav (zero overlap!) */}
+      <div className="fixed inset-x-0 bottom-16 z-40 flex items-center justify-between gap-3 border-t border-white/[0.08] bg-[#0B0D10]/95 px-4 py-2.5 backdrop-blur-xl sm:hidden">
         <div>
           <p className="text-[10px] uppercase tracking-wide text-zinc-300">+ ₹60 Delivery</p>
           <p className="text-lg font-bold tabular-nums text-amber-400">₹{product.priceInr}</p>

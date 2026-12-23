@@ -4,7 +4,7 @@ import { ShieldCheck } from "lucide-react";
 export function Footer() {
   const waNum = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919494026218").replace(/\D/g, "");
   return (
-    <footer className="mt-16 border-t border-white/[0.06] bg-[#090B0E]">
+    <footer className="mt-12 border-t border-white/[0.06] bg-[#090B0E] pb-20 md:mt-16 md:pb-0">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         {/* Direct Support Banner (honest, no fake demo video promises) */}
         <div className="mb-10 flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-gradient-to-r from-[#171510] to-[#13161B] p-6 ring-1 ring-amber-500/20 sm:p-8">
