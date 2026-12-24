@@ -30,6 +30,12 @@ export type DropshipLaunchProduct = {
   benefits: ReadonlyArray<string>;
   howToUse: ReadonlyArray<string>;
   whoIsItFor: ReadonlyArray<string>;
+  whySwitch: {
+    manualWay: string;
+    withProduct: string;
+    savesLabel: string;
+    whereItHelps: string;
+  };
   careNote: string;
   powerSpec: string;
   bestFor: string;
@@ -102,6 +108,12 @@ export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
       "Press M to pick a mode and + / − to adjust intensity slowly. Runs up to 15 minutes per session.",
     ],
     whoIsItFor: ["Desk & IT Workers", "Long-Drive Commuters", "Daily Home Relaxation", "Travelers"],
+    whySwitch: {
+      manualWay: "Paying ₹500–₹1,000+ per spa visit, or awkwardly pressing sore neck muscles with your hands after work.",
+      withProduct: "Stick it on in 10 seconds and relax your neck, shoulders, or back hands-free for 15 minutes while working or watching TV.",
+      savesLabel: "No recurring massage bills — reuse daily on a USB charge",
+      whereItHelps: "Office desk, sofa, bed & travel",
+    },
     careNote:
       "Always apply to clean, dry skin so the adhesive stays sticky longer, and keep the plastic film after use. Not for use on pacemakers, open wounds, or during pregnancy.",
     powerSpec: "USB Rechargeable",
@@ -169,6 +181,12 @@ export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
       "Brush gently along the direction of fur growth, then peel off the collected hair pad.",
     ],
     whoIsItFor: ["Cat Owners", "Small & Medium Dogs", "Heavy-Shedding Breeds", "First-Time Pet Parents"],
+    whySwitch: {
+      manualWay: "Dry combing hurts knots, spreads loose fur across furniture, and means frequent vacuuming or paid grooming visits.",
+      withProduct: "Gentle cool mist softens tangles first so loose hair lifts cleanly onto the silicone teeth in minutes with less mess.",
+      savesLabel: "Cuts sofa fur cleanup & extends gaps between paid grooming",
+      whereItHelps: "Living room, balcony & daily coat care",
+    },
     careNote:
       "Use clean room-temperature water only and empty leftover water after use. Wipe silicone bristles dry before storing.",
     powerSpec: "USB Rechargeable",
@@ -238,6 +256,12 @@ export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
       "Wet the surface with mild soap, press power, and guide slowly without pressing hard.",
     ],
     whoIsItFor: ["Bathroom & Tile Cleaning", "Kitchen Stovetops & Sinks", "Senior-Friendly No-Bend Cleaning", "Car Wheels & Windows"],
+    whySwitch: {
+      manualWay: "Kneeling down and scrubbing hard tiles, grout, and soap scum by hand leaves wrists, knees, and lower back exhausted.",
+      withProduct: "Stand upright while the motorized 9-head scrubber rotates at high speed — reaching floor corners, high wall tiles & bathtubs.",
+      savesLabel: "Replaces tiring hand-scrubbing with effortless upright power",
+      whereItHelps: "Bathroom floors, wall tiles, kitchen sink & tubs",
+    },
     careNote:
       "Rinse brush heads clean after use and let them air dry. Avoid submerging the motorized handle body directly in water.",
     powerSpec: "2500 mAh Rechargeable",
@@ -305,6 +329,12 @@ export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
       "Press the button once for continuous mist, twice for interval mist, or hold 3 seconds for night light.",
     ],
     whoIsItFor: ["AC Bedroom Sleepers", "WFH / Office Desks", "Car Cup-Holders", "Dry Skin & Yoga Rooms"],
+    whySwitch: {
+      manualWay: "Dry AC air causes dry throat, irritated nose, and flaky skin — large room humidifiers cost ₹2,500–₹6,000+ and hog space.",
+      withProduct: "Plug into any USB port to release quiet cool mist (<30 dB) right beside your bed, desk, or car cup-holder with a night lamp.",
+      savesLabel: "Compact personal moisture at a fraction of big humidifier prices",
+      whereItHelps: "AC bedroom, work desk, bedside table & car",
+    },
     careNote:
       "Use clean water (or water-soluble essence only). Never pour thick oil-based perfumes into the tank — oils clog the cotton wick and stop the mist.",
     powerSpec: "USB Powered",
@@ -372,6 +402,12 @@ export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
       "Every few days, switch OFF, unplug, twist off the bottom tray, and empty it cleanly.",
     ],
     whoIsItFor: ["Bedrooms & Kids' Rooms", "Pet-Friendly Homes", "Kitchens & Dining Areas", "Offices & Shops"],
+    whySwitch: {
+      manualWay: "Buying coils and liquid vaporizer refills every month (₹100–₹200/mo) fills rooms with smoke, strong fumes, and chemicals.",
+      withProduct: "Plug directly into a wall socket — soft UV light silently traps mosquitoes inside a detachable tray with zero fumes or refills.",
+      savesLabel: "Zero monthly refill spend & chemical-free bedroom sleep",
+      whereItHelps: "Bedrooms, living rooms, kitchens & offices",
+    },
     careNote:
       "Works best in dim/dark rooms away from open bright windows or strong ceiling fan airflow directly across it. Unplug before cleaning the tray.",
     powerSpec: "Direct AC Wall Plug",

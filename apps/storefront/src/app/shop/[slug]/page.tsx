@@ -12,6 +12,7 @@ import {
   Truck,
 } from "lucide-react";
 import { AddToBagControls } from "@/components/AddToBagControls";
+import { CornerDemoPreview } from "@/components/CornerDemoPreview";
 import { ProductVRViewer } from "@/components/ProductVRViewer";
 import { DROPSHIP_LAUNCH_CATALOG } from "@/lib/dropship_catalog";
 
@@ -238,6 +239,54 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
         </div>
       </div>
 
+      {/* Why Switch? Manual Way vs With This Product */}
+      <section className="space-y-5 rounded-3xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-6 shadow-[0_18px_45px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.04] sm:p-8">
+        <div className="space-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">
+            Why Buy This?
+          </p>
+          <h2 className="text-2xl font-bold text-[#F8F9FA]">
+            Manual Way vs. With This Product
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-2 rounded-2xl bg-[#0F1217] p-5 ring-1 ring-white/[0.06]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+              Without It (Manual / Usual Way)
+            </p>
+            <p className="text-sm leading-relaxed text-zinc-300">
+              {product.whySwitch.manualWay}
+            </p>
+          </div>
+          <div className="space-y-2 rounded-2xl bg-amber-500/[0.08] p-5 ring-1 ring-amber-500/30">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              With This Product
+            </p>
+            <p className="text-sm leading-relaxed text-[#F8F9FA]">
+              {product.whySwitch.withProduct}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 border-t border-white/[0.06] pt-4 text-xs sm:grid-cols-2">
+          <div className="flex items-center gap-2 text-zinc-200">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-400" />
+            <span>
+              <strong className="text-[#F8F9FA]">Time / Effort Saved:</strong>{" "}
+              {product.whySwitch.savesLabel}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-zinc-200">
+            <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
+            <span>
+              <strong className="text-[#F8F9FA]">Where It Helps:</strong>{" "}
+              {product.whySwitch.whereItHelps}
+            </span>
+          </div>
+        </div>
+      </section>
+
       {/* How to Use in 3 Simple Steps + Honest Tip */}
       <section className="space-y-5 rounded-3xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-6 shadow-[0_18px_45px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.04] sm:p-8">
         <div className="space-y-1">
@@ -344,6 +393,13 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
           ))}
         </div>
       </section>
+
+      {/* Subtle Corner Visual Demo Preview (cycles real photos; auto-plays <video> if videoUrl is set) */}
+      <CornerDemoPreview
+        title={product.title}
+        slides={product.useGallery}
+        videoUrl={product.videoUrl}
+      />
 
       {/* Sticky Mobile Action Bar — sits cleanly ABOVE MobileBottomNav (zero overlap!) */}
       <div className="fixed inset-x-0 bottom-16 z-40 flex items-center justify-between gap-3 border-t border-white/[0.08] bg-[#0B0D10]/95 px-4 py-2.5 backdrop-blur-xl sm:hidden">
