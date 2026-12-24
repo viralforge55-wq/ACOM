@@ -19,7 +19,7 @@ describe("supabase orders helpers", () => {
     const validated = validateDropshipOrder({
       items: [
         { productSlug: "electric-neck-pulse-massager-3in1", quantity: 1 },
-        { productSlug: "portable-mini-car-vacuum-cleaner", quantity: 1 },
+        { productSlug: "h2o-usb-cool-mist-humidifier", quantity: 1 },
       ],
       paymentMethod: "PREPAID_RAZORPAY",
       customerName: "Prem Kumar",
@@ -48,7 +48,7 @@ describe("supabase orders helpers", () => {
     assert.equal(guestRow.items.length, 2);
     assert.equal(guestRow.subtotal_inr, validated.totalInr - validated.shippingInr);
     assert.equal(guestRow.shipping_inr, 60);
-    assert.equal(guestRow.total_inr, 1758);
+    assert.equal(guestRow.total_inr, 1258);
     assert.equal(guestRow.email, "prem@example.com");
 
     const userRow = buildOrderRecord({

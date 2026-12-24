@@ -383,18 +383,18 @@ export default function OrderPage() {
                   <Lock className="h-3 w-3 text-amber-400" />
                   Zero hidden fees · Secure checkout · No account needed
                 </p>
-                <p className="text-center text-[11px] leading-relaxed text-zinc-500">
-                  By placing this order, you agree to our{" "}
-                  <Link href="/terms" className="text-amber-400 underline underline-offset-2 hover:text-amber-300">
+                <p className="text-center text-[11px] text-zinc-500">
+                  By ordering, you agree to our{" "}
+                  <Link href="/terms" className="text-zinc-400 underline underline-offset-2 transition hover:text-zinc-200">
                     Terms
                   </Link>
                   ,{" "}
-                  <Link href="/shipping-policy" className="text-amber-400 underline underline-offset-2 hover:text-amber-300">
+                  <Link href="/shipping-policy" className="text-zinc-400 underline underline-offset-2 transition hover:text-zinc-200">
                     Shipping
-                  </Link>
-                  , and{" "}
-                  <Link href="/return-policy" className="text-amber-400 underline underline-offset-2 hover:text-amber-300">
-                    24-Hr Video-Proof Return Policy
+                  </Link>{" "}
+                  &amp;{" "}
+                  <Link href="/return-policy" className="text-zinc-400 underline underline-offset-2 transition hover:text-zinc-200">
+                    Return Policy
                   </Link>
                   .
                 </p>

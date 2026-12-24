@@ -32,58 +32,57 @@ export type DropshipLaunchProduct = {
 };
 
 /**
- * Curated 5-product launch catalog.
+ * Curated 5-product launch catalog — 100% sourced from verified in-stock
+ * Unique Bazar listings (24 Dec 2026).
  * Selling prices are server-authoritative — NEVER trust client-supplied prices.
- * Real-world use gallery images, dimensions, weights, and descriptions are sourced
- * directly from the verified DeoDap & Unique Bazar product pages (23 Dec 2026).
  */
 export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
   {
     slug: "electric-neck-pulse-massager-3in1",
-    title: "Portable USB Neck Massager — Electric EMS Relief",
+    title: "EMS Mini Butterfly Massager — Digital Pulse Relief",
     subtitle: "8 modes · 19 levels",
     category: "Wellness & Posture",
-    priceInr: 799,
+    priceInr: 599,
     shippingInr: 60,
     imageUrl:
-      "https://deodap.in/cdn/shop/files/01-Hero_8cc7343d-7fe7-4cb6-9531-7aaf33b6aa88.jpg?v=1797746524",
+      "https://uniquebazar.co.in/cdn/shop/files/EMS-mini-massager-stick-1691907927_9f8d55d6-7d71-4618-8d66-b03efe99096d.jpg?v=1796919716&width=3840",
     explodedImageUrl: "/images/neck-massager-exploded.jpg",
     explodedHotspots: [
-      { label: "LCD Control Pod", x: "50%", y: "18%" },
-      { label: "Pulse PCB", x: "50%", y: "39%" },
-      { label: "Battery & USB-C", x: "50%", y: "53%" },
-      { label: "Rear Pod Shell", x: "50%", y: "66%" },
+      { label: "Digital LED Pod", x: "50%", y: "19%" },
+      { label: "Pulse PCB", x: "50%", y: "41%" },
+      { label: "Li-Ion Battery & USB", x: "50%", y: "54%" },
+      { label: "Rear Snap Shell", x: "50%", y: "66%" },
       { label: "Butterfly Gel Pad", x: "50%", y: "83%" },
     ],
     useGallery: [
       {
         imageUrl:
-          "https://deodap.in/cdn/shop/files/03-How-To-Use_d0685dd7-a262-448c-937c-cf2f04c73d67.jpg?v=1797746524",
-        caption: "How to Use",
-        detail: "Clip the EMS pod onto the gel pad, place on skin, and tune 8 modes / 19 levels.",
+          "https://uniquebazar.co.in/cdn/shop/files/EMS-mini-massager-stick1-1691907927_256273ff-d561-4f27-bd36-26ca63e0e85e.jpg?v=1796400391&width=3840",
+        caption: "Targeted Relief",
+        detail: "Wireless black-and-blue butterfly EMS pad delivers gentle pulses for sore muscles.",
       },
       {
         imageUrl:
-          "https://deodap.in/cdn/shop/files/06-Realistic-Placement_b6644ce1-8699-4d25-828b-65a448dafaf4.jpg?v=1797746524",
+          "https://uniquebazar.co.in/cdn/shop/files/EMS-mini-massager-stick2-1691907928_9bd9f41b-258b-4498-8d19-52d7047dbb0c.jpg?v=1796400391&width=3840",
         caption: "Multi-Zone Placement",
-        detail: "Usable on neck, shoulders, back, arms, and legs in a lightweight 48 g body.",
+        detail: "Stick on neck, shoulders, back, waist, arms, or legs for up to 15 minutes per session.",
       },
       {
         imageUrl:
-          "https://deodap.in/cdn/shop/files/07-Lifestyle-Target-User_60aec0ec-a9d4-452d-b944-5162ff0c8219.jpg?v=1797746525",
-        caption: "Everyday Desk Relief",
-        detail: "Up to 8 hours of use on a single 2.5-hour USB charge.",
+          "https://uniquebazar.co.in/cdn/shop/files/EMS-mini-massager-stick3-1691907928.jpg?v=1796400391&width=3840",
+        caption: "Simple Controls",
+        detail: "Press M for 8 modes and +/− for 19 intensity levels with LED readout.",
       },
     ],
     inTheBox: [
-      "EMS digital control unit",
-      "Conductive butterfly gel pad",
+      "Circular digital EMS control pod",
+      "Self-adhesive butterfly gel pad",
       "USB charging cable",
     ],
-    dimensions: "16 × 8 × 2 cm",
-    weight: "48 g",
+    dimensions: "Compact portable pad",
+    weight: "Lightweight wearable",
     shortDesc:
-      "USB-rechargeable EMS massager with 8 massage modes and 19 intensity levels, up to 8 hours of use on a 2.5-hour charge.",
+      "Wireless stick-on butterfly EMS massager with 8 massage modes, 19 intensity levels, digital LED display, and USB charging.",
     powerSpec: "USB Rechargeable",
     bestFor: "Neck, shoulders & back",
     inStock: true,
@@ -140,156 +139,158 @@ export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
     inStock: true,
   },
   {
-    slug: "portable-mini-car-vacuum-cleaner",
-    title: "3-in-1 Wireless Portable Mini Car Vacuum Cleaner",
-    subtitle: "Suction + air blower",
-    category: "Car & Travel",
-    priceInr: 899,
-    shippingInr: 60,
-    imageUrl:
-      "https://deodap.in/cdn/shop/files/01_20Hero_be6948d0-6ad2-40eb-88e9-52314b2969fb.jpg?v=1797234128",
-    explodedImageUrl: "/images/car-vacuum-exploded.jpg",
-    explodedHotspots: [
-      { label: "Suction Nozzle", x: "16%", y: "74%" },
-      { label: "Dust Cup", x: "31%", y: "60%" },
-      { label: "HEPA Filter", x: "47%", y: "48%" },
-      { label: "Turbine & Motor", x: "61%", y: "36%" },
-      { label: "Battery & USB-C", x: "73%", y: "52%" },
-      { label: "Handle Shell", x: "83%", y: "28%" },
-    ],
-    useGallery: [
-      {
-        imageUrl:
-          "https://deodap.in/cdn/shop/files/02_20Key_20Benefits_9abedb4d-54b9-4c29-8ba5-0e125e6f832b.jpg?v=1797234129",
-        caption: "Car Seat & Crevice Cleaning",
-        detail: "Clears crumbs and dust from seats, rails, and dashboard vents cordlessly.",
-      },
-      {
-        imageUrl:
-          "https://deodap.in/cdn/shop/files/03_20How_20to_20Use_8e5e4de0-2ecb-4fee-b4ed-99f7b4de8db8.jpg?v=1797234128",
-        caption: "Nozzle Swap & Washable Cup",
-        detail: "Detachable dust cup & filter rinse clean; rear port works as an air blower.",
-      },
-      {
-        imageUrl:
-          "https://deodap.in/cdn/shop/files/06_20Realistic_20Placement_f5cb1213-f49b-488a-bc46-c220dbc7b6a0.jpg?v=1797234128",
-        caption: "Compact Storage",
-        detail: "16 × 16 × 7 cm and 256 g — fits easily in a glovebox or desk drawer.",
-      },
-    ],
-    inTheBox: [
-      "Wireless handheld vacuum unit",
-      "Washable HEPA filter + dust cup",
-      "Flat nozzle, brush & blower attachments",
-      "USB charging cable",
-    ],
-    dimensions: "16 × 16 × 7 cm",
-    weight: "256 g",
-    shortDesc:
-      "3-in-1 cordless handheld vacuum with reverse air blower, washable dust cup & filter for cars, homes, and keyboards.",
-    powerSpec: "Cordless USB",
-    bestFor: "Car seats & keyboards",
-    inStock: true,
-  },
-  {
-    slug: "5-in-1-electric-spin-scrubber",
-    title: "5-in-1 Rechargeable Electric Spin Scrubber Brush",
-    subtitle: "5 brush heads",
+    slug: "9-in-1-electric-spin-scrubber-mop",
+    title: "9-in-1 Extendable Electric Spin Scrubber Mop",
+    subtitle: "2500 mAh · 9 heads",
     category: "Home Cleaning",
-    priceInr: 999,
+    priceInr: 1299,
     shippingInr: 60,
     imageUrl:
-      "https://deodap.in/cdn/shop/files/01_20Hero_bec31156-0356-4950-aab5-2dab641afc52.jpg?v=1797233214",
-    explodedImageUrl: "/images/spin-scrubber-exploded.jpg",
+      "https://uniquebazar.co.in/cdn/shop/files/9-In-1-Spin-Scrubber-Cleaning--1749290179_eb15ded2-553d-4be0-a7e9-e45e7ee2c710.jpg?v=1796920025&width=3840",
+    explodedImageUrl: "/images/spin-scrubber-9in1-exploded.jpg",
     explodedHotspots: [
-      { label: "Nylon Brush Head", x: "16%", y: "38%" },
-      { label: "Yellow Sponge", x: "30%", y: "61%" },
-      { label: "Polishing Pad", x: "48%", y: "72%" },
-      { label: "Planetary Gearbox", x: "46%", y: "36%" },
-      { label: "Copper Motor", x: "61%", y: "34%" },
-      { label: "White T-Body", x: "80%", y: "52%" },
+      { label: "9 Brush & Pad Heads", x: "16%", y: "74%" },
+      { label: "Drive Chuck & Seal", x: "25%", y: "67%" },
+      { label: "Planetary Gearbox", x: "36%", y: "58%" },
+      { label: "Copper DC Motor", x: "46%", y: "48%" },
+      { label: "2500mAh Battery & BMS", x: "53%", y: "57%" },
+      { label: "LED Indicator Panel", x: "48%", y: "39%" },
+      { label: "Telescopic Steel Rod", x: "72%", y: "28%" },
     ],
     useGallery: [
       {
         imageUrl:
-          "https://deodap.in/cdn/shop/files/02_20Key_20Benefits_6f18f09b-b3fe-4b77-a50c-2af5df028454.jpg?v=1797233214",
-        caption: "Swap Heads by Surface",
-        detail: "5 brush and sponge attachments cover bathroom tiles, grout, tubs, and sinks.",
+          "https://uniquebazar.co.in/cdn/shop/files/9-In-1-Spin-Scrubber-Cleaning-1-1749290179_58ec586d-6887-4352-a09b-77ccb0b6e717.jpg?v=1796400075&width=3840",
+        caption: "Clean Without Bending",
+        detail: "Removable telescopic stainless-steel rod reaches floors, tubs, and high wall tiles.",
       },
       {
         imageUrl:
-          "https://deodap.in/cdn/shop/files/03_20How_20to_20Use_3463061f-1188-4933-88e1-8bb9fbed719e.jpg?v=1797233215",
-        caption: "Simple 3-Step Scrubbing",
-        detail: "Snap a head on, press the grey power button, and let rotation lift grime.",
+          "https://uniquebazar.co.in/cdn/shop/files/9-In-1-Spin-Scrubber-Cleaning-2-1749290179_648ac85a-9f54-4504-a1fc-7b5e1615bbb2.jpg?v=1796400075&width=3840",
+        caption: "9 Interchangeable Heads",
+        detail: "Dome, flat, corner, sponge, scouring, and microfiber pads cover every room.",
       },
       {
         imageUrl:
-          "https://deodap.in/cdn/shop/files/06_20Realistic_20Placement_9e230625-e58f-44eb-89a2-cbcf591d5c4d.jpg?v=1797233215",
-        caption: "Kitchen & Bathroom Fit",
-        detail: "Compact 20 × 13 × 7 cm, 289 g white cordless grip stores neatly under sinks.",
+          "https://uniquebazar.co.in/cdn/shop/files/9-In-1-Spin-Scrubber-Cleaning-3-1749290179_4d040767-f036-4f0e-abbb-fe7802af3b2e.jpg?v=1796400075&width=3840",
+        caption: "Up to 90 Min Runtime",
+        detail: "2500 mAh rechargeable battery charges in 3–4 hours for 360° high-speed scrubbing.",
       },
     ],
     inTheBox: [
-      "Rechargeable spin scrubber handle",
-      "5 interchangeable brush & pad heads",
-      "USB charging cable",
+      "Cordless electric spin scrubber unit",
+      "Extendable telescopic stainless rod",
+      "9 interchangeable brush & pad heads",
+      "Mesh storage bag & charging cable",
     ],
-    dimensions: "20 × 13 × 7 cm",
-    weight: "289 g",
+    dimensions: "Extendable telescopic handle",
+    weight: "Cordless floor/wall mop",
     shortDesc:
-      "Rechargeable white cordless spin scrubber with 5 interchangeable brush and sponge heads for bathrooms, kitchens, and tiles.",
-    powerSpec: "Cordless USB",
-    bestFor: "Kitchen & bath tiles",
+      "Full-length rechargeable 9-in-1 spin scrubber mop with telescopic steel rod, LED battery indicator, 2500 mAh cell, and up to 90 min runtime.",
+    powerSpec: "2500 mAh Rechargeable",
+    bestFor: "Bathrooms, tiles & grout",
     inStock: true,
   },
   {
-    slug: "portable-2in1-steam-iron-garment-steamer",
-    title: "Portable 2-in-1 Travel Steam Iron & Garment Steamer",
-    subtitle: "Wet steam + dry iron",
+    slug: "h2o-usb-cool-mist-humidifier",
+    title: "H2O USB Cool Mist Humidifier (LED Night Light)",
+    subtitle: "<30 dB · Auto shut-off",
     category: "Home Utility",
-    priceInr: 1199,
+    priceInr: 599,
     shippingInr: 60,
     imageUrl:
-      "https://deodap.in/cdn/shop/files/download_21ee0509-902c-4e85-beaa-af5bdf643b8e.jpg?v=1797515464",
-    explodedImageUrl: "/images/steam-iron-exploded.jpg",
+      "https://uniquebazar.co.in/cdn/shop/files/H2O-Humidifier-1702386049_4148c046-d1eb-42ff-a0f5-9f1fdc33fd73.jpg?v=1796919962&width=3840",
+    explodedImageUrl: "/images/h2o-humidifier-exploded.jpg",
     explodedHotspots: [
-      { label: "Gold Soleplate", x: "27%", y: "82%" },
-      { label: "Heating Coil", x: "35%", y: "69%" },
-      { label: "Green Lower Shell", x: "43%", y: "57%" },
-      { label: "Tank & Pump PCB", x: "52%", y: "39%" },
-      { label: "Swivel Handle", x: "67%", y: "22%" },
+      { label: "Mist Cap & Button", x: "50%", y: "14%" },
+      { label: "Ultrasonic Atomizer", x: "50%", y: "26%" },
+      { label: "USB Control PCB", x: "49%", y: "39%" },
+      { label: "LED Diffuser Ring", x: "50%", y: "52%" },
+      { label: "Cotton Wick & Tube", x: "50%", y: "65%" },
+      { label: "H2O Water Tank", x: "50%", y: "84%" },
     ],
     useGallery: [
       {
         imageUrl:
-          "https://deodap.in/cdn/shop/files/download_b2d201a0-ca27-4a03-801c-513e54116175.jpg?v=1797515464",
-        caption: "Smooth Sleeves Quickly",
-        detail: "Switches between wet steaming and dry ironing for cotton, silk, and daily wear.",
+          "https://uniquebazar.co.in/cdn/shop/files/H2O-Humidifier1-1702386050_2dedea22-99dd-4f2b-9a6f-ccb899b59000.jpg?v=1796400137&width=3840",
+        caption: "Quick 4-Step Setup",
+        detail: "Open lid, add water, insert USB cable, and press once to start fine cool mist.",
       },
       {
         imageUrl:
-          "https://deodap.in/cdn/shop/files/download_3e805b6f-8f9e-45a6-a88c-bdf748410d01.jpg?v=1797515464",
-        caption: "Pointed Tip Precision",
-        detail: "Reaches collars, button plackets, and small corners effortlessly.",
+          "https://uniquebazar.co.in/cdn/shop/files/H2O-Humidifier2-1702386050_b7089152-1789-4bd6-bf20-46d2a66cf8bf.jpg?v=1796400137&width=3840",
+        caption: "Warm Atmosphere Light",
+        detail: "Hold the single button for 3 seconds to toggle the soft colorful LED night lamp.",
       },
       {
         imageUrl:
-          "https://deodap.in/cdn/shop/files/download_e060456d-cf83-4846-8dd6-0738e4259f13.jpg?v=1797515463",
-        caption: "Compact Travel Finish",
-        detail: "40ml visual tank in a 22 × 9 × 9 cm, 257 g travel-ready body.",
+          "https://uniquebazar.co.in/cdn/shop/files/H2O-Humidifier3-1702386051_c80995a4-bc38-431a-a743-0edd1dcd2a99.jpg?v=1796400137&width=3840",
+        caption: "2 Mist Modes",
+        detail: "4-hour continuous or 6-hour interval spray with quiet <30 dB auto shut-off.",
       },
     ],
     inTheBox: [
-      "Portable 2-in-1 steam iron",
-      "Integrated 40ml visual water tank",
-      "Braided power cord",
+      "H2O humidifier main unit",
+      "Cotton wick & internal spring",
+      "USB power cable",
     ],
-    dimensions: "22 × 9 × 9 cm",
-    weight: "257 g",
+    dimensions: "Compact cup-holder fit",
+    weight: "Lightweight desktop unit",
     shortDesc:
-      "Compact 257 g 2-in-1 wet steam and dry iron with a 40ml transparent water tank and pointed soleplate for home and travel.",
-    powerSpec: "Plug-in AC",
-    bestFor: "Home & travel shirts",
+      "Whisper-quiet (<30 dB) USB cool mist humidifier with 4h continuous / 6h interval modes, low-water auto shut-off, and colorful LED night light.",
+    powerSpec: "USB Powered",
+    bestFor: "Bedrooms, desks & cars",
+    inStock: true,
+  },
+  {
+    slug: "plug-in-led-mosquito-killer-lamp",
+    title: "Plug-in Electronic LED Mosquito Killer Lamp",
+    subtitle: "Chemical-free · Switch",
+    category: "Home Utility",
+    priceInr: 499,
+    shippingInr: 60,
+    imageUrl:
+      "https://uniquebazar.co.in/cdn/shop/files/Plug-Mosquito-Killer-with-Swit-1792822153_b62fb352-9eca-4de5-9736-4ba2c79a179a.jpg?v=1796920021&width=3840",
+    explodedImageUrl: "/images/mosquito-killer-exploded.jpg",
+    explodedHotspots: [
+      { label: "Front Protective Grille", x: "23%", y: "60%" },
+      { label: "Power Switch Housing", x: "35%", y: "32%" },
+      { label: "UV LED Lure PCB", x: "41%", y: "52%" },
+      { label: "Quiet Suction Fan", x: "52%", y: "48%" },
+      { label: "Inner Mesh Grid", x: "66%", y: "48%" },
+      { label: "Rear Plug Housing", x: "81%", y: "35%" },
+      { label: "Insect Tray", x: "70%", y: "74%" },
+    ],
+    useGallery: [
+      {
+        imageUrl:
+          "https://uniquebazar.co.in/cdn/shop/files/Plug-Mosquito-Killer-with-Swit1-1764582447_49435b67-17ac-441a-b237-420cd397d5eb.jpg?v=1796400080&width=3840",
+        caption: "Direct Wall Plug-In",
+        detail: "Zero messy wires — plug straight into any Indian wall socket and flip the front switch.",
+      },
+      {
+        imageUrl:
+          "https://uniquebazar.co.in/cdn/shop/files/Plug-Mosquito-Killer-with-Swit2-1764582447_81577fd4-6552-41cf-acac-69fede340355.jpg?v=1796400080&width=3840",
+        caption: "No Fumes or Chemicals",
+        detail: "Soft UV LED attracts mosquitoes & flies silently — safe around family and pets.",
+      },
+      {
+        imageUrl:
+          "https://uniquebazar.co.in/cdn/shop/files/Plug-Mosquito-Killer-with-Swit3-1764582447_64126b9c-c81c-48d4-9862-d8be72b3367d.jpg?v=1796400080&width=3840",
+        caption: "Compact Size & Tray",
+        detail: "4.92 × 3.43 in profile doubles as a gentle night lamp with a detachable catch tray.",
+      },
+    ],
+    inTheBox: [
+      "Plug-in electronic mosquito killer lamp",
+      "Detachable bottom insect collection tray",
+    ],
+    dimensions: "4.92 × 3.43 in",
+    weight: "Lightweight plug-in unit",
+    shortDesc:
+      "Chemical-free wall plug-in UV LED mosquito trap with front power switch, silent fan, gentle night lamp, and detachable cleaning tray.",
+    powerSpec: "Direct AC Wall Plug",
+    bestFor: "Bedrooms & living rooms",
     inStock: true,
   },
 ];
