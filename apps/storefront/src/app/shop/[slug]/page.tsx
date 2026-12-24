@@ -1,7 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { CheckCircle2, PackageCheck, RefreshCw, ShieldCheck, Truck } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ListChecks,
+  PackageCheck,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  Truck,
+} from "lucide-react";
 import { AddToBagControls } from "@/components/AddToBagControls";
 import { ProductVRViewer } from "@/components/ProductVRViewer";
 import { DROPSHIP_LAUNCH_CATALOG } from "@/lib/dropship_catalog";
@@ -108,6 +117,36 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
             <p className="text-sm leading-relaxed text-zinc-300">{product.shortDesc}</p>
           </div>
 
+          {/* Plain-English Value Proposition: What Is It & Why You Need It */}
+          <div className="space-y-4 rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-5 ring-1 ring-amber-500/20">
+            <div className="space-y-1.5">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400">
+                <Sparkles className="h-3.5 w-3.5" /> What It Does &amp; Why It Helps
+              </p>
+              <p className="text-xs leading-relaxed text-zinc-200 sm:text-sm">
+                {product.problemSolved}
+              </p>
+            </div>
+            <ul className="space-y-2 border-t border-white/[0.06] pt-3.5">
+              {product.benefits.map((b) => (
+                <li key={b} className="flex items-start gap-2 text-xs leading-relaxed text-zinc-200">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {product.whoIsItFor.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[10px] font-medium text-zinc-300 ring-1 ring-white/[0.08]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
           <div className="space-y-5 rounded-3xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-6 shadow-[0_22px_50px_rgba(0,0,0,0.48)] ring-1 ring-white/[0.04]">
             <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.07] pb-4">
               <div>
@@ -198,6 +237,37 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
           </div>
         </div>
       </div>
+
+      {/* How to Use in 3 Simple Steps + Honest Tip */}
+      <section className="space-y-5 rounded-3xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-6 shadow-[0_18px_45px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.04] sm:p-8">
+        <div className="space-y-1">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">
+            <ListChecks className="h-3.5 w-3.5" /> Simple Setup
+          </p>
+          <h2 className="text-2xl font-bold text-[#F8F9FA]">How to Use (3 Easy Steps)</h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {product.howToUse.map((step, idx) => (
+            <div
+              key={step}
+              className="space-y-2 rounded-2xl bg-[#0B0D10]/70 p-4 ring-1 ring-white/[0.05]"
+            >
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/15 text-xs font-bold text-amber-400 ring-1 ring-amber-500/30">
+                0{idx + 1}
+              </span>
+              <p className="text-xs leading-relaxed text-zinc-200">{step}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-start gap-2.5 rounded-xl bg-amber-500/[0.07] p-3.5 text-xs leading-relaxed text-zinc-200 ring-1 ring-amber-500/20">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <p>
+            <strong className="text-amber-300">Good to Know:</strong> {product.careNote}
+          </p>
+        </div>
+      </section>
 
       {/* Visual Real-World Use Gallery (Real Supplier In-Use Photos) */}
       <section className="space-y-6">

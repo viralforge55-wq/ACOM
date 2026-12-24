@@ -26,6 +26,11 @@ export type DropshipLaunchProduct = {
   weight: string;
   videoUrl?: string;
   shortDesc: string;
+  problemSolved: string;
+  benefits: ReadonlyArray<string>;
+  howToUse: ReadonlyArray<string>;
+  whoIsItFor: ReadonlyArray<string>;
+  careNote: string;
   powerSpec: string;
   bestFor: string;
   inStock: boolean;
@@ -83,6 +88,22 @@ export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
     weight: "Lightweight wearable",
     shortDesc:
       "Wireless stick-on butterfly EMS massager with 8 massage modes, 19 intensity levels, digital LED display, and USB charging.",
+    problemSolved:
+      "Sitting at a desk, driving, or working on your phone all day leaves your neck, shoulders, and lower back tight and sore. This palm-sized pad sends gentle electrical pulses directly to the tight spot — relaxing tired muscles in 15 minutes with no wires and no bulky machine.",
+    benefits: [
+      "Targets neck, shoulders, upper/lower back, arms & legs — wherever you stick it",
+      "8 massage modes (kneading, tapping, pulsing) with 19 adjustable intensity levels",
+      "Digital LED pod shows mode & level clearly; completely wireless & lightweight",
+      "Rechargeable via USB — fits in a pocket, laptop bag, or office drawer",
+    ],
+    howToUse: [
+      "Snap the black-and-blue digital pod onto the butterfly gel pad and peel the protective film.",
+      "Press the gel pad firmly onto clean, dry skin on your neck, shoulder, or back.",
+      "Press M to pick a mode and + / − to adjust intensity slowly. Runs up to 15 minutes per session.",
+    ],
+    whoIsItFor: ["Desk & IT Workers", "Long-Drive Commuters", "Daily Home Relaxation", "Travelers"],
+    careNote:
+      "Always apply to clean, dry skin so the adhesive stays sticky longer, and keep the plastic film after use. Not for use on pacemakers, open wounds, or during pregnancy.",
     powerSpec: "USB Rechargeable",
     bestFor: "Neck, shoulders & back",
     inStock: true,
@@ -134,6 +155,22 @@ export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
     weight: "Lightweight plastic",
     shortDesc:
       "Rechargeable misting pet brush with rounded massage tips that softens knots, reduces static, and collects loose fur cleanly.",
+    problemSolved:
+      "Dry brushing pulls at tangles, makes pet fur fly everywhere across your sofa, and scares sensitive cats and dogs. This 3-in-1 brush sprays a light cool mist while combing — calming your pet, loosening shedding hair, and keeping the loose fur trapped on the silicone teeth instead of your floor.",
+    benefits: [
+      "Fine cool mist softens knots and stops dry static flyaway hair",
+      "Soft rounded silicone bristles massage skin gently without scratching",
+      "Loose hair peels off the brush head in one quick swipe — easy cleanup",
+      "360° rotating loop handle gives a comfortable grip during grooming",
+    ],
+    howToUse: [
+      "Fill the built-in water tank with clean water (plain water is best).",
+      "Press the mist button briefly to lightly dampen the fur before combing.",
+      "Brush gently along the direction of fur growth, then peel off the collected hair pad.",
+    ],
+    whoIsItFor: ["Cat Owners", "Small & Medium Dogs", "Heavy-Shedding Breeds", "First-Time Pet Parents"],
+    careNote:
+      "Use clean room-temperature water only and empty leftover water after use. Wipe silicone bristles dry before storing.",
     powerSpec: "USB Rechargeable",
     bestFor: "Cats & dogs grooming",
     inStock: true,
@@ -187,6 +224,22 @@ export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
     weight: "Cordless floor/wall mop",
     shortDesc:
       "Full-length rechargeable 9-in-1 spin scrubber mop with telescopic steel rod, LED battery indicator, 2500 mAh cell, and up to 90 min runtime.",
+    problemSolved:
+      "Hand-scrubbing bathroom tiles, floor grout, bathtubs, and greasy kitchen corners hurts your knees and back. This motorized scrubber spins at high speed with an extendable steel handle — so you stand upright while the rotating brush lifts soap scum and stains with almost zero effort.",
+    benefits: [
+      "Extendable telescopic stainless rod cleans floors, high walls & ceilings without bending",
+      "9 snap-on heads included: dome, flat, corner, sponge, scouring & microfiber pads",
+      "2500 mAh rechargeable battery delivers up to 90 minutes per 3–4 hr charge",
+      "Built-in LED battery indicator shows remaining charge clearly while cleaning",
+    ],
+    howToUse: [
+      "Choose the right brush or pad head for your surface and click it firmly onto the motor head.",
+      "Attach the telescopic rod if cleaning floors, tubs, or high tiles — or use handheld for sinks.",
+      "Wet the surface with mild soap, press power, and guide slowly without pressing hard.",
+    ],
+    whoIsItFor: ["Bathroom & Tile Cleaning", "Kitchen Stovetops & Sinks", "Senior-Friendly No-Bend Cleaning", "Car Wheels & Windows"],
+    careNote:
+      "Rinse brush heads clean after use and let them air dry. Avoid submerging the motorized handle body directly in water.",
     powerSpec: "2500 mAh Rechargeable",
     bestFor: "Bathrooms, tiles & grout",
     inStock: true,
@@ -238,6 +291,22 @@ export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
     weight: "Lightweight desktop unit",
     shortDesc:
       "Whisper-quiet (<30 dB) USB cool mist humidifier with 4h continuous / 6h interval modes, low-water auto shut-off, and colorful LED night light.",
+    problemSolved:
+      "Sleeping with the AC or fan on makes room air dry — causing dry throat, stuffy nose, and flaky skin by morning. This compact cup adds a gentle cool water mist into the air around your bed, work desk, or car cup-holder, while doubling as a soft glowing night lamp.",
+    benefits: [
+      "Adds soothing cool moisture to dry AC bedrooms, offices & cars — no heat or steam burns",
+      "2 mist modes: 4-hour continuous spray or 6-hour interval spray with auto shut-off",
+      "Whisper-quiet (<30 dB) — won't disturb sleep, calls, or studying",
+      "One-button control: single press for mist, hold 3 sec for colorful LED night light",
+    ],
+    howToUse: [
+      "Twist open the top lid and soak the cotton wick tube in water for 1–2 minutes (first use).",
+      "Fill the cup with clean tap water, close the lid, and plug the USB cable into any charger, laptop, or car port.",
+      "Press the button once for continuous mist, twice for interval mist, or hold 3 seconds for night light.",
+    ],
+    whoIsItFor: ["AC Bedroom Sleepers", "WFH / Office Desks", "Car Cup-Holders", "Dry Skin & Yoga Rooms"],
+    careNote:
+      "Use clean water (or water-soluble essence only). Never pour thick oil-based perfumes into the tank — oils clog the cotton wick and stop the mist.",
     powerSpec: "USB Powered",
     bestFor: "Bedrooms, desks & cars",
     inStock: true,
@@ -289,6 +358,22 @@ export const DROPSHIP_LAUNCH_CATALOG: ReadonlyArray<DropshipLaunchProduct> = [
     weight: "Lightweight plug-in unit",
     shortDesc:
       "Chemical-free wall plug-in UV LED mosquito trap with front power switch, silent fan, gentle night lamp, and detachable cleaning tray.",
+    problemSolved:
+      "Mosquito coils, mats, and liquid sprays fill your bedroom with strong fumes that bother kids, pets, and sleep. This compact wall plug-in uses soft UV light to lure mosquitoes and flies silently into a hidden collection tray — no smoke, no smell, no refill bottles to buy every month.",
+    benefits: [
+      "100% chemical-free — zero smoke, fumes, or harsh odor around family and pets",
+      "Plugs straight into any Indian wall socket with a convenient front ON/OFF switch",
+      "Soft violet UV light doubles as a gentle low-glare bedroom night lamp",
+      "Detachable bottom catch tray twists off quickly for clean, hygienic disposal",
+    ],
+    howToUse: [
+      "Plug directly into a wall socket inside your bedroom, living room, or kitchen.",
+      "Switch it ON with room lights dimmed or off (UV light works best in low light).",
+      "Every few days, switch OFF, unplug, twist off the bottom tray, and empty it cleanly.",
+    ],
+    whoIsItFor: ["Bedrooms & Kids' Rooms", "Pet-Friendly Homes", "Kitchens & Dining Areas", "Offices & Shops"],
+    careNote:
+      "Works best in dim/dark rooms away from open bright windows or strong ceiling fan airflow directly across it. Unplug before cleaning the tray.",
     powerSpec: "Direct AC Wall Plug",
     bestFor: "Bedrooms & living rooms",
     inStock: true,
