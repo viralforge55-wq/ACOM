@@ -22,9 +22,9 @@ export function ProductVRViewer({ imageUrl, explodedImageUrl, hotspots, title }:
   const draggingRef = useRef(false);
   const startRef = useRef({ x: 0, y: 0, rx: 0, ry: 0 });
 
-  const [rx, setRx] = useState(4);
-  const [ry, setRy] = useState(-4);
-  const [explode, setExplode] = useState(100);
+  const [rx, setRx] = useState(0);
+  const [ry, setRy] = useState(0);
+  const [explode, setExplode] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [autoSpin, setAutoSpin] = useState(false);
   const [showPins, setShowPins] = useState(true);
@@ -106,8 +106,8 @@ export function ProductVRViewer({ imageUrl, explodedImageUrl, hotspots, title }:
   const resetView = () => {
     setAutoSpin(false);
     setPlaying(false);
-    setRx(4);
-    setRy(-4);
+    setRx(0);
+    setRy(0);
     setExplode(0);
   };
 
@@ -134,7 +134,7 @@ export function ProductVRViewer({ imageUrl, explodedImageUrl, hotspots, title }:
 
         <div className="pointer-events-none absolute left-4 top-4 z-30 flex items-center gap-2 rounded-full bg-[#0B0D10]/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-300 ring-1 ring-amber-500/35 backdrop-blur-md">
           <Move3D className="h-3 w-3" />
-          {explode > 50 ? `Exploded View · ${explode}%` : `Assembled · ${explode}%`}
+          {explode > 50 ? `Exploded View · ${explode}%` : explode === 0 ? "Product View" : `Assembled · ${explode}%`}
         </div>
 
         <div
@@ -196,7 +196,9 @@ export function ProductVRViewer({ imageUrl, explodedImageUrl, hotspots, title }:
         </div>
 
         <p className="pointer-events-none absolute inset-x-0 bottom-3.5 z-30 text-center text-[10px] tracking-wide text-zinc-300/90">
-          Drag to tilt · Scrub slider to inspect internal parts
+          {explode === 0
+            ? "Click Explode Parts or drag slider below to inspect inside"
+            : "Drag to tilt · Scrub slider to inspect internal parts"}
         </p>
       </div>
 
