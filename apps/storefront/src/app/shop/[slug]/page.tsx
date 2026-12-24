@@ -1,18 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import {
-  AlertCircle,
-  CheckCircle2,
-  ListChecks,
-  PackageCheck,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-  Truck,
-} from "lucide-react";
+import { CheckCircle2, RefreshCw, ShieldCheck, Truck } from "lucide-react";
 import { AddToBagControls } from "@/components/AddToBagControls";
 import { CornerDemoPreview } from "@/components/CornerDemoPreview";
+import { ProductDetailsTabs } from "@/components/ProductDetailsTabs";
 import { ProductVRViewer } from "@/components/ProductVRViewer";
 import { DROPSHIP_LAUNCH_CATALOG } from "@/lib/dropship_catalog";
 
@@ -71,78 +63,18 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
         <span className="text-[#F8F9FA]">{product.title}</span>
       </nav>
 
-      {/* Main Balanced Split PDP (Zero Dead Space in Either Column) */}
+      {/* Clean, Short Split Hero (Balanced Height, Fast Scroll) */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
-        {/* LEFT COLUMN: Product Viewer + Box Contents + Key Specs */}
-        <div className="space-y-4 lg:col-span-6">
+        <div className="lg:col-span-6">
           <ProductVRViewer
             imageUrl={product.imageUrl}
             explodedImageUrl={product.explodedImageUrl}
             hotspots={product.explodedHotspots}
             title={product.title}
           />
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            {/* Inside the Box */}
-            <div className="space-y-2.5 rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.38)] ring-1 ring-white/[0.04] sm:p-5">
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">
-                <PackageCheck className="h-4 w-4" /> Inside the Box
-              </div>
-              <ul className="grid grid-cols-1 gap-1.5 text-xs text-zinc-200 sm:grid-cols-2">
-                {product.inTheBox.map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Key Specifications moved to Left Column to eliminate dead void */}
-            <div className="hidden overflow-hidden rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] shadow-[0_14px_34px_rgba(0,0,0,0.38)] ring-1 ring-white/[0.04] lg:block">
-              <div className="border-b border-white/[0.06] px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400">
-                Key Specifications
-              </div>
-              <dl className="grid grid-cols-2 divide-x divide-y divide-white/[0.05] text-xs">
-                <div className="px-4 py-2.5">
-                  <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Category</dt>
-                  <dd className="mt-0.5 font-medium text-[#F8F9FA]">{product.category}</dd>
-                </div>
-                <div className="px-4 py-2.5">
-                  <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Highlight</dt>
-                  <dd className="mt-0.5 font-medium text-[#F8F9FA]">{product.subtitle}</dd>
-                </div>
-                <div className="px-4 py-2.5">
-                  <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Power</dt>
-                  <dd className="mt-0.5 font-medium text-[#F8F9FA]">{product.powerSpec}</dd>
-                </div>
-                <div className="px-4 py-2.5">
-                  <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Best For</dt>
-                  <dd className="mt-0.5 font-medium text-[#F8F9FA]">{product.bestFor}</dd>
-                </div>
-                <div className="px-4 py-2.5">
-                  <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Dimensions</dt>
-                  <dd className="mt-0.5 font-medium text-[#F8F9FA]">{product.dimensions}</dd>
-                </div>
-                <div className="px-4 py-2.5">
-                  <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Weight</dt>
-                  <dd className="mt-0.5 font-medium text-[#F8F9FA]">{product.weight}</dd>
-                </div>
-                <div className="px-4 py-2.5">
-                  <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Delivery</dt>
-                  <dd className="mt-0.5 font-medium text-amber-400">Varies by PIN code</dd>
-                </div>
-                <div className="px-4 py-2.5">
-                  <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Payment</dt>
-                  <dd className="mt-0.5 font-medium text-[#F8F9FA]">Prepaid online</dd>
-                </div>
-              </dl>
-            </div>
-          </div>
         </div>
 
-        {/* RIGHT COLUMN: Title + Buy Card (Above the Fold!) + What It Does & Benefits */}
-        <div className="space-y-4 lg:col-span-6">
+        <div className="space-y-5 lg:col-span-6">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider sm:text-[11px]">
               <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-amber-300">
@@ -162,7 +94,6 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
             <p className="text-xs leading-relaxed text-zinc-300 sm:text-sm">{product.shortDesc}</p>
           </div>
 
-          {/* Buy Card RIGHT below title for fast conversion on both desktop & mobile */}
           <div className="space-y-4 rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-5 shadow-[0_20px_48px_rgba(0,0,0,0.48)] ring-1 ring-white/[0.05] sm:rounded-3xl sm:p-6">
             <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.07] pb-3.5">
               <div>
@@ -211,153 +142,17 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
             </div>
           </div>
 
-          {/* Plain-English Value Proposition: What Is It & Why You Need It */}
-          <div className="space-y-3.5 rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-4 ring-1 ring-amber-500/20 sm:p-5">
-            <div className="space-y-1.5">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400">
-                <Sparkles className="h-3.5 w-3.5" /> What It Does &amp; Why It Helps
-              </p>
-              <p className="text-xs leading-relaxed text-zinc-200 sm:text-[13px]">
-                {product.problemSolved}
-              </p>
-            </div>
-            <ul className="space-y-1.5 border-t border-white/[0.06] pt-3">
-              {product.benefits.map((b) => (
-                <li key={b} className="flex items-start gap-2 text-xs leading-relaxed text-zinc-200">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-                  <span>{b}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
-              {product.whoIsItFor.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[10px] font-medium text-zinc-300 ring-1 ring-white/[0.08]"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Mobile-only compact 2-col Key Specifications */}
-          <div className="overflow-hidden rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] ring-1 ring-white/[0.04] lg:hidden">
-            <div className="border-b border-white/[0.06] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400">
-              Key Specifications
-            </div>
-            <dl className="grid grid-cols-2 divide-x divide-y divide-white/[0.05] text-[11px]">
-              <div className="px-3.5 py-2.5">
-                <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Highlight</dt>
-                <dd className="mt-0.5 font-medium text-[#F8F9FA]">{product.subtitle}</dd>
-              </div>
-              <div className="px-3.5 py-2.5">
-                <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Power</dt>
-                <dd className="mt-0.5 font-medium text-[#F8F9FA]">{product.powerSpec}</dd>
-              </div>
-              <div className="px-3.5 py-2.5">
-                <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Dimensions</dt>
-                <dd className="mt-0.5 font-medium text-[#F8F9FA]">{product.dimensions}</dd>
-              </div>
-              <div className="px-3.5 py-2.5">
-                <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Weight</dt>
-                <dd className="mt-0.5 font-medium text-[#F8F9FA]">{product.weight}</dd>
-              </div>
-              <div className="px-3.5 py-2.5">
-                <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Best For</dt>
-                <dd className="mt-0.5 font-medium text-[#F8F9FA]">{product.bestFor}</dd>
-              </div>
-              <div className="px-3.5 py-2.5">
-                <dt className="text-[10px] uppercase tracking-wider text-zinc-400">Delivery</dt>
-                <dd className="mt-0.5 font-medium text-amber-400">Varies by PIN code</dd>
-              </div>
-            </dl>
-          </div>
+          <p className="text-xs leading-relaxed text-zinc-400">
+            <strong className="text-zinc-200">Best for:</strong> {product.bestFor} ·{" "}
+            <strong className="text-zinc-200">Delivery:</strong> Varies by PIN code &amp; courier
+          </p>
         </div>
       </div>
 
-      {/* Why Switch? Manual Way vs With This Product */}
-      <section className="space-y-4 rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-4 shadow-[0_18px_45px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.04] sm:rounded-3xl sm:p-6">
-        <div className="space-y-0.5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-400 sm:text-[11px]">
-            Why Buy This?
-          </p>
-          <h2 className="text-lg font-bold text-[#F8F9FA] sm:text-2xl">
-            Manual Way vs. With This Product
-          </h2>
-        </div>
+      {/* Collapsible More Details (Why Buy · How to Use · Specs & Box) */}
+      <ProductDetailsTabs product={product} />
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-          <div className="space-y-1.5 rounded-2xl bg-[#0F1217] p-4 ring-1 ring-white/[0.06]">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 sm:text-[11px]">
-              Without It (Manual / Usual Way)
-            </p>
-            <p className="text-xs leading-relaxed text-zinc-300 sm:text-sm">
-              {product.whySwitch.manualWay}
-            </p>
-          </div>
-          <div className="space-y-1.5 rounded-2xl bg-amber-500/[0.08] p-4 ring-1 ring-amber-500/30">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300 sm:text-[11px]">
-              With This Product
-            </p>
-            <p className="text-xs leading-relaxed text-[#F8F9FA] sm:text-sm">
-              {product.whySwitch.withProduct}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-2 border-t border-white/[0.06] pt-3.5 text-xs sm:grid-cols-2 sm:gap-3">
-          <div className="flex items-start gap-2 text-zinc-200">
-            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-            <span>
-              <strong className="text-[#F8F9FA]">Time / Effort Saved:</strong>{" "}
-              {product.whySwitch.savesLabel}
-            </span>
-          </div>
-          <div className="flex items-start gap-2 text-zinc-200">
-            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-            <span>
-              <strong className="text-[#F8F9FA]">Where It Helps:</strong>{" "}
-              {product.whySwitch.whereItHelps}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* How to Use in 3 Simple Steps + Honest Tip */}
-      <section className="space-y-4 rounded-2xl bg-gradient-to-b from-[#171B23] to-[#11141A] p-4 shadow-[0_18px_45px_rgba(0,0,0,0.42)] ring-1 ring-white/[0.04] sm:rounded-3xl sm:p-6">
-        <div className="space-y-0.5">
-          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-400 sm:text-[11px]">
-            <ListChecks className="h-3.5 w-3.5" /> Simple Setup
-          </p>
-          <h2 className="text-lg font-bold text-[#F8F9FA] sm:text-2xl">
-            How to Use (3 Easy Steps)
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-          {product.howToUse.map((step, idx) => (
-            <div
-              key={step}
-              className="flex items-start gap-3 rounded-2xl bg-[#0B0D10]/70 p-3.5 ring-1 ring-white/[0.05] sm:flex-col sm:gap-2 sm:p-4"
-            >
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-[11px] font-bold text-amber-400 ring-1 ring-amber-500/30 sm:h-7 sm:w-7 sm:text-xs">
-                0{idx + 1}
-              </span>
-              <p className="text-xs leading-relaxed text-zinc-200">{step}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex items-start gap-2.5 rounded-xl bg-amber-500/[0.07] p-3 text-xs leading-relaxed text-zinc-200 ring-1 ring-amber-500/20">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-          <p>
-            <strong className="text-amber-300">Good to Know:</strong> {product.careNote}
-          </p>
-        </div>
-      </section>
-
-      {/* Visual Real-World Use Gallery (Real Supplier In-Use Photos) */}
+      {/* Visual Real-World Use Gallery */}
       <section className="space-y-4">
         <div className="space-y-0.5">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-400 sm:text-[11px]">
@@ -439,14 +234,10 @@ export default async function ShopProductPage({ params }: ShopProductPageProps) 
         </div>
       </section>
 
-      {/* Subtle Corner Visual Demo Preview (cycles real photos; auto-plays <video> if videoUrl is set) */}
-      <CornerDemoPreview
-        title={product.title}
-        slides={product.useGallery}
-        videoUrl={product.videoUrl}
-      />
+      {/* Only renders when a real product .mp4 videoUrl exists */}
+      <CornerDemoPreview title={product.title} videoUrl={product.videoUrl} />
 
-      {/* Sticky Mobile Action Bar — sits cleanly ABOVE MobileBottomNav (zero overlap!) */}
+      {/* Sticky Mobile Action Bar — sits cleanly ABOVE MobileBottomNav */}
       <div className="fixed inset-x-0 bottom-16 z-40 flex items-center justify-between gap-3 border-t border-white/[0.08] bg-[#0B0D10]/95 px-4 py-2.5 backdrop-blur-xl sm:hidden">
         <div>
           <p className="text-[10px] uppercase tracking-wide text-zinc-300">+ ₹60 Delivery</p>
